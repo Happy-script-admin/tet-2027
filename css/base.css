@@ -94,6 +94,7 @@ p { margin: 0 0 .8em; }
   box-shadow: 0 0 0 1px var(--son-deep) inset, 0 0 0 3px rgba(251,241,220,.18) inset, 0 8px 16px -10px rgba(116, 25, 15, .8);
   transition: transform .18s var(--ease), box-shadow .2s, opacity .2s;
 }
+.btn { text-decoration: none; }
 .btn:active { transform: translateY(1px) scale(.985); }
 .btn[disabled], .btn.busy { opacity: .5; pointer-events: none; }
 .btn.block { display: flex; width: 100%; }

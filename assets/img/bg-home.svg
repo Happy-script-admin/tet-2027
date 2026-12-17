@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice">
+  <!-- Phong cảnh phía trước: mái nhà ba gian, cây quất, cành đào. Nền trong suốt – thay bằng ảnh của bạn (assets/img/bg-home.svg|png) -->
+  <g fill="#241610">
+    <!-- mặt đất -->
+    <path d="M0 232 C60 226 120 232 200 228 S340 224 400 230 V260 H0Z"/>
+    <!-- nhà ba gian -->
+    <g transform="translate(168 98)">
+      <path d="M-6 52 C26 42 42 20 62 10 L100 6 L138 10 C158 20 174 42 206 52 L196 60 H4Z"/>
+      <path d="M22 60 C44 50 56 36 70 28 L100 24 L130 28 C144 36 156 50 178 60Z" opacity=".92"/>
+      <rect x="22" y="60" width="156" height="74"/>
+      <rect x="10" y="130" width="180" height="8"/>
+    </g>
+    <!-- sân trước -->
+    <rect x="150" y="236" width="140" height="6" opacity=".5"/>
+  </g>
+  <!-- cửa & cửa sổ sáng đèn -->
+  <g>
+    <rect x="236" y="164" width="30" height="64" fill="#8c2a1d"/>
+    <rect x="240" y="168" width="22" height="58" fill="#a3281f"/>
+    <rect x="200" y="172" width="20" height="26" fill="#d9a62e"/><rect x="284" y="172" width="20" height="26" fill="#d9a62e"/>
+    <path d="M200 185h20M210 172v26M284 185h20M294 172v26" stroke="#241610" stroke-width="1.6"/>
+    <path d="M246 130c-4 6-4 12 0 18 4-6 4-12 0-18Z" fill="#a3281f"/>
+  </g>
+  <!-- cây quất -->
+  <g transform="translate(58 92)">
+    <path d="M44 140 C46 110 40 90 44 70" stroke="#241610" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M44 100 C30 96 22 84 20 74 M44 88 C60 82 68 70 70 58" stroke="#241610" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <g fill="#2f4f42">
+      <ellipse cx="44" cy="48" rx="40" ry="34"/><ellipse cx="16" cy="70" rx="22" ry="20"/><ellipse cx="72" cy="66" rx="24" ry="22"/>
+    </g>
+    <g fill="#d9822b">
+      <circle cx="30" cy="40" r="4.2"/><circle cx="52" cy="30" r="4.2"/><circle cx="62" cy="52" r="4.2"/><circle cx="38" cy="62" r="4.2"/><circle cx="14" cy="68" r="4"/><circle cx="76" cy="72" r="4"/><circle cx="50" cy="76" r="4"/><circle cx="24" cy="54" r="3.8"/><circle cx="70" cy="38" r="3.8"/>
+    </g>
+    <path d="M22 140h44l-6 26H28Z" fill="#a3281f"/><path d="M22 140h44" stroke="#d8bd7a" stroke-width="2.5"/>
+  </g>
+  <!-- cành đào từ mép phải -->
+  <g>
+    <path d="M404 14 C360 22 330 40 300 66 S250 96 226 98" fill="none" stroke="#2a1812" stroke-width="5" stroke-linecap="round"/>
+    <path d="M330 40 C336 28 346 20 356 14 M292 70 C294 90 302 100 312 108 M262 88 C258 72 262 60 270 52" fill="none" stroke="#2a1812" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#d9788f">
+      <circle cx="356" cy="16" r="8"/><circle cx="338" cy="30" r="7"/><circle cx="318" cy="52" r="8"/><circle cx="296" cy="70" r="7"/><circle cx="270" cy="54" r="7.5"/><circle cx="312" cy="108" r="7"/><circle cx="246" cy="94" r="6.5"/><circle cx="378" cy="26" r="6"/>
+    </g>
+    <g fill="#f0b3c2"><circle cx="357" cy="14" r="3"/><circle cx="318" cy="50" r="3"/><circle cx="270" cy="52" r="3"/><circle cx="338" cy="28" r="2.6"/><circle cx="296" cy="68" r="2.6"/></g>
+    <g fill="#e6c34a"><circle cx="357" cy="15" r="1.4"/><circle cx="318" cy="51" r="1.4"/><circle cx="270" cy="53" r="1.4"/></g>
+  </g>
+</svg>

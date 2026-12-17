@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 340">
+  <!-- Thân phong thư (nắp trên do CSS dựng để lật được). Thay bằng thiết kế của bạn, giữ tỷ lệ 450:340. -->
+  <defs><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .05  0 0 0 0 .02  0 0 0 .25 0"/></filter></defs>
+  <rect x="4" y="4" width="442" height="332" rx="8" fill="#a3281f"/>
+  <rect x="4" y="4" width="442" height="332" rx="8" filter="url(#g)"/>
+  <path d="M4 336 L225 176 L446 336Z" fill="#8f2219"/>
+  <path d="M4 4 L190 190 L4 336Z" fill="#982519"/><path d="M446 4 L260 190 L446 336Z" fill="#982519"/>
+  <path d="M4 336 L190 190M446 336 L260 190" stroke="#74190f" stroke-width="1.4" fill="none"/>
+  <rect x="16" y="16" width="418" height="308" rx="4" fill="none" stroke="#d8bd7a" stroke-opacity=".55" stroke-width="1.4"/>
+  <g stroke="#d8bd7a" stroke-opacity=".5" stroke-width="1.2" fill="none"><path d="M40 300c30-10 60-10 90 0M320 300c30-10 60-10 90 0"/></g>
+</svg>

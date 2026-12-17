@@ -1,0 +1,31 @@
+/* ───────── Đăng nhập ───────── */
+.login { position: relative; min-height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.login .sky { z-index: 0; }
+.login-top { position: relative; z-index: 6; margin: calc(8dvh + var(--safe-t)) auto 0; width: min(86%, 340px); padding: 26px 16px 18px; text-align: center; background: rgba(247, 239, 220, .95); border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--gold), 0 0 0 5px rgba(247, 239, 220, .95), 0 0 0 6px var(--gold-soft), 0 24px 40px -22px rgba(30, 14, 6, .65); animation: plaqueIn .9s var(--ease) both; }
+.login-top .eyebrow { display: block; }
+.login-title { display: flex; flex-direction: column; align-items: center; margin: 12px 0 8px; font-size: clamp(26px, 8vw, 32px); letter-spacing: .1em; text-transform: uppercase; font-weight: 500; line-height: 1.05; }
+.login-title em { font: 900 italic clamp(60px, 20vw, 84px)/.92 var(--f-display); text-transform: none; letter-spacing: -.03em; color: var(--son); }
+.login-sub { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.login-card { position: relative; z-index: 6; margin-top: 28px; padding: 24px 20px calc(24px + var(--safe-b)); background: var(--paper) var(--noise); background-size: 160px; border-radius: 24px 24px 0 0; box-shadow: 0 -14px 40px -20px rgba(30, 14, 6, .5); animation: sheetUp .7s var(--ease) .2s both; }
+.login-card .eyebrow { display: block; margin-bottom: 10px; }
+.input.code { height: 58px; text-align: center; font: 700 21px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; }
+.login-card .err { margin: 8px 0 6px; } .login-card .help { text-align: center; }
+
+/* ───────── Viết lời chúc ───────── */
+.wish-page { padding-top: calc(36px + var(--safe-t)); }
+.lead { font-size: 16.5px; color: var(--ink-2); max-width: 36ch; }
+.paper-sheet { padding: 14px 14px 12px; border-radius: 6px; background: #fbf3de; box-shadow: 0 0 0 1px rgba(176, 138, 58, .5), 0 0 0 4px #fbf3de, 0 0 0 5px rgba(176, 138, 58, .35), 0 14px 30px -18px rgba(60, 30, 10, .5); }
+.wish-ta { min-height: 190px; padding: 6px 4px; border: 0; background: repeating-linear-gradient(transparent 0 33px, rgba(163, 40, 31, .14) 33px 34px); background-attachment: local; font: 400 18px/34px var(--f-hand); color: #3a2418; box-shadow: none; }
+.wish-ta:focus { background-color: transparent; box-shadow: none; }
+.wish-form { display: grid; gap: 16px; }
+.photo-add { display: grid; place-items: center; gap: 4px; width: 100%; padding: 22px 12px; border: 1.5px dashed var(--gold); border-radius: 14px; color: var(--ink-2); font-weight: 600; transition: background .2s; }
+.photo-add:active { background: rgba(176, 138, 58, .12); } .photo-add svg { width: 30px; height: 30px; fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .photo-add small { color: var(--ink-3); font-weight: 400; }
+.photo-thumb { position: relative; border-radius: 12px; overflow: hidden; background: var(--paper-3); }
+.photo-thumb img { width: 100%; max-height: 300px; object-fit: cover; }
+.photo-actions { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; }
+.setup-steps { padding-left: 20px; display: grid; gap: 10px; margin: 18px 0 22px; }
+
+/* Tiêu đề trang con */
+.page-head { margin-bottom: 18px; }
+.page-head .title-xl { margin-top: 10px; }

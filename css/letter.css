@@ -1,0 +1,85 @@
+/* ───────── Hộp thư & lá thư hai mặt ───────── */
+.mailbox { position: relative; display: flex; flex-direction: column; min-height: 100dvh; padding: calc(16px + var(--safe-t)) 0 calc(var(--tab-h) + 10px + var(--safe-b)); color: #f3e8d2; background: #2e1b14 var(--noise); background-size: 160px; overflow: hidden; --ease-flip: cubic-bezier(.45, .05, .2, 1); }
+.mailbox::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 55% at 50% 42%, rgba(176, 120, 70, .22), transparent 70%); pointer-events: none; }
+.mb-head { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 20px; }
+.mb-head .eyebrow { color: #c9ad86; }
+.mb-head h1 { margin-top: 8px; font-size: 30px; font-style: italic; font-weight: 900; color: #f6ead0; }
+.mb-count { font: 600 13px/1 var(--f-body); color: #c9ad86; font-variant-numeric: tabular-nums; padding-bottom: 6px; }
+
+.mb-stage { position: relative; flex: 1; min-height: 360px; perspective: 1200px; perspective-origin: 50% 40%; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.mb-stage.drag { cursor: grabbing; }
+.mb-item { position: absolute; left: 50%; top: 46%; width: var(--lw, 300px); height: calc(var(--lw, 300px) * 1.3); margin: calc(var(--lw, 300px) * -.65) 0 0 calc(var(--lw, 300px) * -.5); transform-style: preserve-3d; will-change: transform, opacity; }
+.mb-item[data-far] { pointer-events: none; visibility: hidden; }
+
+.letter { position: absolute; inset: 0; transform-style: preserve-3d; outline-offset: 6px; }
+.letter-shadow { position: absolute; left: 7%; right: 7%; bottom: -16px; height: 26px; border-radius: 50%; background: rgba(8, 3, 1, .6); filter: blur(15px); transform: translateZ(-1px); transition: transform .9s var(--ease-flip), opacity .9s var(--ease-flip); }
+.letter.lifting .letter-shadow { animation: shadowLift 1s var(--ease-flip); }
+@keyframes shadowLift { 45% { transform: translateZ(-1px) translateY(24px) scale(.82, .9); opacity: .55; } }
+.lifter { position: absolute; inset: 0; transform-style: preserve-3d; }
+.letter.lifting .lifter { animation: lift 1s var(--ease-flip); }
+@keyframes lift { 0% { transform: translateZ(0) rotate(0); } 45% { transform: translateZ(110px) rotate(-1.8deg) scale(1.02); } 100% { transform: translateZ(0) rotate(0); } }
+.tilt { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .35s var(--ease); }
+.flipper { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1s var(--ease-flip); }
+.letter.flipped .flipper { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face.back { transform: rotateY(180deg); }
+.face .edge { position: absolute; inset: 0; pointer-events: none; box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 0 0 1px rgba(120, 80, 30, .25) inset; border-radius: 3px; }
+
+/* Giấy thư */
+.paper { position: absolute; inset: 0; background: #fbf3de var(--paper-img, none) center / 100% 100% no-repeat; border-radius: 4px; color: #3a2418; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .35)); }
+.paper-body { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 13% 12% 12%; }
+.wish-text { flex: 1; min-height: 0; overflow: auto; margin: 0; font: 400 19px/1.62 var(--f-hand); white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: none; text-wrap: pretty; }
+.wish-text::-webkit-scrollbar { display: none; }
+.wish-text.s2 { font-size: 16.5px; line-height: 1.6; } .wish-text.s3 { font-size: 14px; line-height: 1.55; } .wish-text.s4 { font-size: 12.5px; line-height: 1.5; }
+.sign { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding-top: 10px; margin-top: 6px; border-top: 1px solid rgba(163, 40, 31, .22); }
+.sign b { display: block; font: 900 italic 20px/1.1 var(--f-display); color: var(--son-deep); }
+.sign small { display: block; margin-top: 3px; font: 500 11px/1 var(--f-body); color: var(--ink-3); }
+.sign .stamp { flex: none; width: 46px; height: 46px; background: var(--seal-img, none) center / contain no-repeat; opacity: .92; }
+.flip-hint { position: absolute; top: 4.5%; right: 6%; display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px 5px 7px; border-radius: 999px; background: rgba(163, 40, 31, .1); color: var(--son-deep); font: 600 11px/1 var(--f-body); }
+.flip-hint svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Mặt sau: ảnh */
+.photo-face { position: absolute; inset: 0; background: #fbf3de var(--paper-img, none) center / 100% 100% no-repeat; border-radius: 4px; padding: 7% 7% 0; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .35)); }
+.photo-face .frame { position: relative; width: 100%; height: 78%; background: #e9dcc0; overflow: hidden; box-shadow: 0 0 0 5px #fffaf0, 0 0 0 6px rgba(120, 80, 30, .25), 0 6px 14px -6px rgba(0, 0, 0, .5); }
+.photo-face .frame img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; } .photo-face .frame img.ok { opacity: 1; }
+.photo-face .cap { padding-top: 6%; text-align: center; font: 400 15px/1.3 var(--f-hand); color: #3a2418; }
+
+/* Phong thư (không có ảnh) */
+.env { --eh: calc(var(--lw, 300px) * .7556); --fh: calc(var(--eh) * .56); }
+.env .paper-out { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 100%; transform: scale(.56); }
+.env .paper { filter: none; } .env.open .paper, .env.opening .paper { filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .35)); }
+.env-body { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--eh); background: var(--env-img, #a3281f) center / 100% 100% no-repeat; border-radius: 6px; filter: drop-shadow(0 16px 16px rgba(0, 0, 0, .4)); transition: opacity .5s .3s, transform .8s var(--ease); }
+.env-who { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; color: #fbe9c8; pointer-events: none; }
+.env-who small { display: block; font: 600 10px/1 var(--f-body); letter-spacing: .22em; text-transform: uppercase; opacity: .8; margin-bottom: 4px; }
+.env-who b { font: 400 22px/1.2 var(--f-hand); }
+.env-flap { position: absolute; z-index: 3; left: 0; width: 100%; bottom: calc(var(--eh) - var(--fh)); height: var(--fh); transform-origin: 50% 0; transform-style: preserve-3d; transition: transform .65s var(--ease-flip), z-index 0s .32s; }
+.env-flap i { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.env-flap .fr { background: #8f2219; } .env-flap .bk { background: #741a12; transform: rotateY(180deg) rotateZ(0); }
+.env-flap .fr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent calc(50% - .6px), rgba(216, 189, 122, .6) calc(50% - .6px), rgba(216, 189, 122, .6) calc(50% + .6px), transparent calc(50% + .6px)) 0 0 / 50% 100% no-repeat, linear-gradient(to bottom left, transparent calc(50% - .6px), rgba(216, 189, 122, .6) calc(50% - .6px), rgba(216, 189, 122, .6) calc(50% + .6px), transparent calc(50% + .6px)) 100% 0 / 50% 100% no-repeat; }
+.env-flap { filter: drop-shadow(0 4px 3px rgba(0,0,0,.3)); }
+.env-seal { position: absolute; z-index: 4; left: 50%; width: 17%; aspect-ratio: 1; margin-left: -8.5%; bottom: calc(var(--eh) - var(--fh) - 7%); background: var(--seal-img, none) center / contain no-repeat; transition: opacity .25s, transform .4s var(--ease); filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+.env.opening .env-flap, .env.open .env-flap { transform: rotateX(-180deg); z-index: 0; }
+.env.opening .env-seal, .env.open .env-seal { opacity: 0; transform: translateY(-14px) scale(.8); }
+.env.opening .paper-out { animation: pull .95s var(--ease-flip) .3s both; }
+.env.open .paper-out { z-index: 5; transform: none; }
+.env.closing .paper-out { animation: pull .8s var(--ease-flip) reverse both; }
+.env.opening .env-body, .env.open .env-body { opacity: 0; transform: translateY(30px); }
+.env.closing .env-body { opacity: 1; transform: none; transition-delay: .25s, .25s; }
+@keyframes pull { 0% { transform: scale(.56); z-index: 1; } 52% { transform: translateY(-30%) scale(.64); z-index: 1; } 53% { z-index: 5; } 100% { transform: none; z-index: 5; } }
+.env-tip { position: absolute; left: 0; right: 0; bottom: calc(var(--eh) + 18px); text-align: center; font-size: 12.5px; color: #c9ad86; pointer-events: none; transition: opacity .3s; }
+.env.opening .env-tip, .env.open .env-tip { opacity: 0; }
+
+/* Dưới sân khấu */
+.mb-meta { position: relative; z-index: 2; text-align: center; padding: 0 24px; min-height: 66px; }
+.mb-meta .who { font: 900 italic 26px/1.15 var(--f-display); color: #f6ead0; }
+.mb-meta .sub { margin-top: 4px; font-size: 13px; color: #c9ad86; }
+.mb-nav { position: absolute; z-index: 5; top: 46%; width: 44px; height: 44px; margin-top: -22px; display: none; place-items: center; border-radius: 50%; background: rgba(243, 232, 210, .12); color: #f3e8d2; }
+.mb-nav.l { left: 8px; } .mb-nav.r { right: 8px; transform: scaleX(-1); } .mb-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.mb-nav:disabled { opacity: .25; }
+@media (hover: hover) and (min-width: 700px) { .mb-nav { display: grid; } }
+.mb-strip { position: relative; z-index: 2; display: flex; gap: 10px; padding: 14px 20px 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.mb-strip::-webkit-scrollbar { display: none; }
+.mb-strip button { flex: none; scroll-snap-align: center; border-radius: 14px; padding: 3px; box-shadow: 0 0 0 2px transparent; opacity: .55; transition: opacity .3s, box-shadow .3s, transform .3s var(--ease); }
+.mb-strip button.on { opacity: 1; box-shadow: 0 0 0 2px var(--gold-soft); transform: translateY(-2px); }
+.mb-empty { position: relative; z-index: 2; flex: 1; display: grid; place-content: center; text-align: center; padding: 40px; color: #c9ad86; }
+@media (prefers-reduced-motion: reduce) { .letter.lifting .lifter, .letter.lifting .letter-shadow { animation: none; } }

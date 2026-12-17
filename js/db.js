@@ -102,9 +102,11 @@ export async function logout() {
 }
 
 let resolving = null;
-async function resolveCurrentUser() {
+function resolveCurrentUser() {
   if (resolving) return resolving;
-  resolving = (async () => {
+  // Lưu ý: không đặt resolving = null bên trong hàm async – khi không có await nào, finally chạy TRƯỚC lệnh gán này
+  // và cờ sẽ kẹt vĩnh viễn. Dọn cờ ở .finally() bên ngoài.
+  const p = (async () => {
     const user = auth.currentUser;
     try {
       if (!user) { S.session = null; flush(null); return; }
@@ -114,17 +116,18 @@ async function resolveCurrentUser() {
       if (!mid && !isAdmin) {
         await F.signOut(auth);
         S.session = null;
-        const err = new Error('Mã này chưa được kích hoạt hoặc đã bị thu hồi. Hãy nhắn cho chủ xị nhé.');
-        flush(err); return;
+        flush(new Error('Mã này chưa được kích hoạt hoặc đã bị thu hồi. Hãy nhắn cho chủ xị nhé.')); return;
       }
       S.session = { uid: user.uid, mid, isAdmin, email: user.email };
       startSync();
       if (mid) recordLogin(mid).catch((e) => console.warn('recordLogin', e));
       flush(null, S.session);
     } catch (e) { flush(e); }
-    finally { resolving = null; S.ready = true; emit('session'); }
+    finally { S.ready = true; emit('session'); }
   })();
-  return resolving;
+  resolving = p;
+  p.finally(() => { if (resolving === p) resolving = null; });
+  return p;
 }
 function flush(err, val) { const w = sessionWaiters; sessionWaiters = []; w.forEach((x) => (err ? x.rej(err) : x.res(val))); }
 
