@@ -1,0 +1,20 @@
+[
+  { "id": "p01", "clue": "🌸🍑", "imageKey": "guess_1", "answers": ["hoa đào", "đào"] },
+  { "id": "p02", "clue": "🧨🌸", "imageKey": "guess_2", "answers": ["pháo hoa"] },
+  { "id": "p03", "clue": "🕛🎆", "imageKey": "guess_3", "answers": ["giao thừa", "đêm giao thừa"] },
+  { "id": "p04", "clue": "🍽️5️⃣🍎", "imageKey": "guess_4", "answers": ["mâm ngũ quả", "mâm 5 quả"] },
+  { "id": "p05", "clue": "🟡🌼🌳", "imageKey": "guess_5", "answers": ["hoa mai", "mai vàng", "cây mai", "hoa mai vàng", "cành mai"] },
+  { "id": "p06", "clue": "💃🦁", "imageKey": "guess_6", "answers": ["múa lân", "múa sư tử", "múa lân sư rồng"] },
+  { "id": "p07", "clue": "👚📏", "imageKey": "guess_7", "answers": ["áo dài"] },
+  { "id": "p08", "clue": "🏡🚌", "imageKey": "guess_8", "answers": ["về quê", "về nhà"] },
+  { "id": "p09", "clue": "📅🐐", "answers": ["năm mùi", "năm dê", "năm đinh mùi"] },
+  { "id": "p10", "clue": "🍉", "answers": ["dưa hấu"] },
+  { "id": "p11", "clue": "🟩🍰♨️", "answers": ["bánh chưng", "bánh tét"] },
+  { "id": "p12", "clue": "🧧💸", "answers": ["lì xì", "phong bao", "mừng tuổi", "bao lì xì"] },
+  { "id": "p13", "clue": "🏮", "answers": ["đèn lồng", "lồng đèn"] },
+  { "id": "p14", "clue": "🌱🌸☀️", "answers": ["mùa xuân", "xuân", "đầu xuân"] },
+  { "id": "p15", "clue": "📜↔️📜", "answers": ["câu đối"] },
+  { "id": "p16", "clue": "🏠🧹", "answers": ["dọn nhà", "quét nhà", "lau nhà", "dọn dẹp", "dọn dẹp nhà"] },
+  { "id": "p17", "clue": "💨🌍", "answers": ["xông đất", "xông nhà"] },
+  { "id": "p18", "clue": "✋🌿", "answers": ["hái lộc"] }
+]

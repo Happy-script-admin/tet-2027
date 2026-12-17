@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Firebase Storage Rules – HAPPY LỘC XUÂN
+//
+// GIỚI HẠN CẦN BIẾT: Storage Rules KHÔNG đọc được Realtime Database, nên không thể kiểm tra "uid này có phải
+// thành viên không". Vì vậy:
+//   • Mỗi tài khoản chỉ ghi/đọc được thư mục mang đúng uid của mình  -> không ai ghi đè/xóa/đọc ảnh của người khác.
+//   • Ảnh chỉ HIỂN THỊ cho người khác qua link tải có token bí mật, mà link đó chỉ nằm trong Realtime Database
+//     (nhánh /wishes) – nơi đã khóa chặt theo thành viên.
+//   • Giới hạn loại tệp + dung lượng; không cho ghi đè (tạo tệp mới mỗi lần).
+// Ảnh giao diện/minigame KHÔNG nằm ở Storage: chúng là tệp tĩnh trong repo (assets/img/).
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() { return request.auth != null; }
+    function isImage() { return request.resource.contentType.matches('image/(jpeg|png|webp)'); }
+
+    // Ảnh đính kèm lời chúc: wishes/{uid}/{tên-tệp}
+    match /wishes/{uid}/{file} {
+      allow read: if signedIn() && request.auth.uid == uid;          // chủ sở hữu cần đọc để lấy link tải
+      allow create: if signedIn() && request.auth.uid == uid
+                    && isImage() && request.resource.size < 1500 * 1024
+                    && file.matches('[a-z0-9]{4,32}[.]jpg');
+      allow update, delete: if false;                                // không ghi đè, không xóa từ client
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

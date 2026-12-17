@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sandbox trò chơi</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/games.css">
+<style>
+  .sb-bar { display:flex; align-items:center; gap:8px; height:48px; padding:0 14px; font:600 13px var(--f-body); background:var(--paper-2); border-bottom:1px solid var(--line); }
+  .sb-bar select, .sb-bar a { font-size:13px; }
+  #sb-root { position:relative; width:100%; height:calc(100dvh - 48px); overflow:hidden; }
+  #sb-result { position:fixed; inset:auto 12px 12px; z-index:999; padding:12px 14px; border-radius:12px; background:var(--ink); color:#f6ead0; font:500 14px/1.4 var(--f-body); display:none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="sb-bar"><span id="sb-name">sandbox</span>
+    <select id="sb-pick"></select><span id="sb-timer" style="margin-left:auto"></span></div>
+  <div id="sb-root"></div>
+</div>
+<div id="sb-result"></div>
+<script type="module">
+// Chạy một trò độc lập, không cần Firebase.  ?game=memory&seed=abc[&rm=1][&maxMs=...]
+import * as A from '../js/assets.js';
+// Bảng dự phòng (khi js/assets.js chưa có đủ khóa): đúng các khóa trò chơi của dự án.
+const G = (n) => `assets/img/game/${n}.svg`;
+const FALLBACK = { envelope_closed: G('envelope-closed'), envelope_open: G('envelope-open'), envelope_cracker: G('cracker'), memory_back: G('memory-back'),
+  ...Object.fromEntries([1,2,3,4,5,6,7,8].map((i) => ['memory_' + i, G('memory-' + i)])),
+  catch_bg: G('catch-bg'), catch_basket: G('catch-basket'), catch_red: G('catch-red'), catch_gold: G('catch-gold'), catch_banh: G('catch-banh'), catch_cracker: G('catch-cracker'),
+  hunt_bg: G('hunt-bg'), hunt_item: G('hunt-item') };
+const pathOf = (k) => { try { const p = A.asset(k); if (p) return p; } catch { /* dùng dự phòng */ } return FALLBACK[k] || ''; };
+import { DEFAULTS } from '../js/config.js';
+const q = new URLSearchParams(location.search);
+const id = q.get('game') || 'envelope';
+const seed = q.get('seed') || 'sandbox-seed';
+const pick = document.getElementById('sb-pick');
+for (const g of Object.keys(DEFAULTS.games)) pick.append(new Option(g, g, false, g === id));
+pick.onchange = () => { q.set('game', pick.value); location.search = q.toString(); };
+document.getElementById('sb-name').textContent = id + ' · ' + seed;
+
+const mod = (await import(`../js/games/${id}.js`)).default;
+const cfg = { ...DEFAULTS.games[id] };
+if (q.get('maxMs')) cfg.maxMs = +q.get('maxMs');
+const root = document.getElementById('sb-root');
+let t0 = 0, done = false;
+const rm = q.get('rm') === '1';
+if (rm) document.documentElement.classList.add('reduce-motion');
+const ctx = {
+  root, seed, cfg,
+  asset: (k) => (pathOf(k) ? '../' + pathOf(k) : ''),
+  hasAsset: (k) => !!pathOf(k),
+  vibrate: () => {}, reduceMotion: rm,
+  elapsed: () => (t0 ? performance.now() - t0 : 0),
+  finish(score, detail) {
+    if (done) { window.__result = { error: 'finish gọi nhiều lần' }; console.error('finish gọi nhiều lần'); return; }
+    done = true;
+    const ms = Math.round(ctx.elapsed());
+    window.__result = { score, detail, ms };
+    const r = document.getElementById('sb-result');
+    r.style.display = 'block';
+    r.textContent = `Điểm ${score}/${mod.maxScore} · ${detail} · ${(ms / 1000).toFixed(1)}s`;
+  },
+};
+const game = mod.create(ctx);
+window.__game = game; window.__ctx = ctx; window.__mod = mod;
+t0 = performance.now(); game.start();
+setInterval(() => { if (!done) document.getElementById('sb-timer').textContent = (ctx.elapsed() / 1000).toFixed(0) + 's'; }, 500);
+addEventListener('pagehide', () => game.destroy());
+window.__ready = true;
+</script>
+</body>
+</html>

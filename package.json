@@ -1,0 +1,21 @@
+{
+  "name": "happy-loc-xuan-2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HAPPY LỘC XUÂN – sự kiện lì xì Tết 2027 (site tĩnh cho GitHub Pages + Firebase)",
+  "type": "module",
+  "scripts": {
+    "vendor": "node scripts/build-vendor.mjs",
+    "test": "node --test tests/",
+    "serve": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/playwrite-vn": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.1",
+    "puppeteer-core": "^26.2.0",
+    "targaryen": "^3.1.0"
+  }
+}
