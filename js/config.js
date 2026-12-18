@@ -6,12 +6,12 @@
 // Xem docs/FIREBASE_SETUP.md.
 // ──────────────────────────────────────────────────────────────────────────────
 export const FIREBASE = {
-  apiKey: 'PASTE_API_KEY_HERE',
+  apiKey: 'AIzaSyD-ebaaBu_umIKzLCaGYjzmu355dDWSmKQ',
   authDomain: 'savepassword-a1933.firebaseapp.com',
   databaseURL: 'https://savepassword-a1933-default-rtdb.asia-southeast1.firebasedatabase.app',
   projectId: 'savepassword-a1933',
   storageBucket: 'savepassword-a1933.firebasestorage.app', // hoặc savepassword-a1933.appspot.com – theo đúng Console hiển thị
-  appId: 'PASTE_APP_ID_HERE',
+  appId: '1:46820717659:web:e4cdb766ad67391c83fb7e',
 };
 
 export const OPTIONS = {
