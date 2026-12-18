@@ -180,15 +180,17 @@ export async function runSecurityChecks({ useTempGame = false, onUpdate = () => 
         await step(GD, `Bắt đầu lượt của người khác (${gl})`, 'denied', () => wr(Z, `attempts/${game.id}/${M2}/a1`, { startedAt: F.serverTimestamp() }));
         await step(GD, `Tự đặt startedAt giả (${gl})`, 'denied', () => wr(Z, `${base}/a1`, { startedAt: 1 }));
         let started = false;
+        // Nộp điểm đúng như ứng dụng: ghi đè nguyên nút lượt chơi (startedAt giữ nguyên) bằng set().
+        const fin = async (score, detail) => { const ref = F.ref(Z.db, `${base}/a1`); const sa = (await F.get(ref)).val()?.startedAt; return F.set(ref, { startedAt: sa, finishedAt: F.serverTimestamp(), score, detail }); };
         await step(GD, `Bắt đầu lượt a1 (${gl})`, 'allowed', async () => { await wr(Z, `${base}/a1`, { startedAt: F.serverTimestamp() }); started = true; });
         if (started) {
-          if (game.minMs > 0) await step(GD, `Nộp điểm quá nhanh, trước ${Math.round(game.minMs / 1000)}s`, 'denied', () => F.update(F.ref(Z.db, `${base}/a1`), { finishedAt: F.serverTimestamp(), score: 0, detail: 'thử' }));
+          if (game.minMs > 0) await step(GD, `Nộp điểm quá nhanh, trước ${Math.round(game.minMs / 1000)}s`, 'denied', () => fin(0, 'thử'));
           if (game.minMs <= 15000) {
             progress = `Chờ ${Math.ceil(game.minMs / 1000)}s để hết thời gian tối thiểu…`; emit();
             await sleep(game.minMs + 600);
-            await step(GD, `Nộp điểm vượt tối đa (${game.maxScore + 1} > ${game.maxScore})`, 'denied', () => F.update(F.ref(Z.db, `${base}/a1`), { finishedAt: F.serverTimestamp(), score: game.maxScore + 1, detail: 'thử' }));
-            await step(GD, 'Nộp điểm hợp lệ sau thời gian tối thiểu', 'allowed', () => F.update(F.ref(Z.db, `${base}/a1`), { finishedAt: F.serverTimestamp(), score: 1, detail: 'thử bảo mật' }));
-            await step(GD, 'Sửa điểm sau khi đã nộp', 'denied', () => F.update(F.ref(Z.db, `${base}/a1`), { finishedAt: F.serverTimestamp(), score: 2, detail: 'sửa' }));
+            await step(GD, `Nộp điểm vượt tối đa (${game.maxScore + 1} > ${game.maxScore})`, 'denied', () => fin(game.maxScore + 1, 'thử'));
+            await step(GD, 'Nộp điểm hợp lệ sau thời gian tối thiểu', 'allowed', () => fin(1, 'thử bảo mật'));
+            await step(GD, 'Sửa điểm sau khi đã nộp', 'denied', () => fin(2, 'sửa'));
             await step(GD, 'Tự đánh dấu hủy lượt (voided)', 'denied', () => wr(Z, `${base}/a1/voided`, true));
           } else skip(GD, 'Nộp điểm vượt tối đa / hợp lệ / sửa điểm', `Trò này yêu cầu chơi tối thiểu ${Math.round(game.minMs / 1000)}s (quá lâu để chờ). Bật “trò thử tạm thời” để thử đầy đủ.`);
         }

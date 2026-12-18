@@ -26,7 +26,7 @@ export default function membersTab({ S }) {
 
   // ───── Thêm một người ─────
   const nameIn = h('input.input', { type: 'text', maxlength: 40, placeholder: 'Tên hiển thị, ví dụ: Nguyễn An', autocomplete: 'off', 'aria-label': 'Tên thành viên mới' });
-  const addBtn = h('button.btn.block', { type: 'submit' }, 'Tạo mã');
+  const addBtn = h('button.btn', { type: 'submit', style: { flex: 'none' } }, 'Tạo mã');
   const addForm = h('form.adm-add', { onsubmit: async (e) => {
     e.preventDefault();
     const name = nameIn.value.trim();

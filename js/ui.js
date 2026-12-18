@@ -59,6 +59,7 @@ export function confirmDialog({ title, body, ok = 'Đồng ý', cancel = 'Hủy'
 
 /** Chạy tác vụ bất đồng bộ cho nút: hiện spinner, chặn bấm đúp. */
 export async function withBusy(btn, fn) {
+  if (!btn?.classList) return fn(); // e.currentTarget là null sau khi await: vẫn chạy tác vụ, chỉ không có spinner
   if (btn.classList.contains('busy')) return;
   btn.classList.add('busy');
   const old = [...btn.childNodes];

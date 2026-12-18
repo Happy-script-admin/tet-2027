@@ -39,10 +39,11 @@ export async function startEnv() {
     return { admin: { ...admin, uid: users[admin.email] }, members, now };
   };
   env.page = async (w = 390, hgt = 844, { mobile = true } = {}) => {
-    const page = await browser.newPage();
+    const ctx = await (browser.createBrowserContext ? browser.createBrowserContext() : browser.createIncognitoBrowserContext()); // mỗi trang một hồ sơ riêng (localStorage không dùng chung)
+    const page = await ctx.newPage();
     await page.setViewport({ width: w, height: hgt, deviceScaleFactor: 2, isMobile: mobile, hasTouch: mobile });
     const errors = []; page.errors = errors;
-    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message + ' @ ' + String(e.stack || '').split('\n').slice(1, 3).join(' <- ')));
     page.on('console', (m) => { if (m.type() === 'error' && !/favicon|net::ERR_FAILED|firebasestorage/.test(m.text())) errors.push('console: ' + m.text()); });
     page.on('response', (r) => { if (r.status() >= 400 && !/firebasestorage/.test(r.url())) errors.push(`http ${r.status()}: ${r.url()}`); });
     await page.setRequestInterception(true);
@@ -52,7 +53,8 @@ export async function startEnv() {
     return page;
   };
   env.login = async (page, code) => {
-    await page.waitForSelector('input.code');
+    await page.bringToFront();
+    await page.waitForFunction(() => !!document.querySelector('input.code'), { polling: 150, timeout: 15000 });
     await page.type('input.code', code);
     await page.click('.login-card button[type=submit]');
   };

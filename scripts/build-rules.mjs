@@ -191,7 +191,8 @@ const rules = {
     presence: {
       '.read': READER,
       $mid: {
-        '.write': `${ME('$mid')} && ${MEMBER}`,
+        // Admin cần xóa được dòng này khi xóa thành viên (nếu không, update nhiều đường dẫn của adminDeleteMember sẽ bị từ chối cả gói).
+        '.write': `(${ME('$mid')} && ${MEMBER}) || ${ADMIN}`,
         '.validate': "newData.hasChildren(['online', 'lastSeen'])",
         online: { '.validate': 'newData.isBoolean()' },
         lastSeen: { '.validate': 'newData.val() === now' },

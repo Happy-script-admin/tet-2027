@@ -6,7 +6,7 @@ import { prizeTotal } from '../scoring.js';
 import { KNOWN } from './games.js';
 
 export default function rules({ nav }) {
-  const holder = h('div.stack'); const el = h('div.page.rl', h('button.gh-x.rl-back', { type: 'button', 'aria-label': 'Quay lại', onclick: () => (history.length > 1 ? history.back() : nav('home')) }, h('span', '‹')),
+  const holder = h('div.stack'); const el = h('div.page.rl', h('button.link-btn.rl-back', { type: 'button', onclick: () => (history.length > 1 ? history.back() : nav('home')) }, '‹ Quay lại'),
     h('span.eyebrow', 'Luật chơi'), h('h1.title-l', 'Chơi vui, chơi công bằng'), holder);
   const tz = ev().tz; const pr = S.config.prizes;
   const sec = (title, ...kids) => h('section.rl-sec', h('h2.rl-h', title), ...kids);

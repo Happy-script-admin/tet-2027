@@ -227,6 +227,7 @@ test('presence & activity', () => {
   ok(db().as(AN).write('/presence/m01', { online: true, lastSeen: NOW }));
   no(db().as(AN).write('/presence/m02', { online: true, lastSeen: NOW }));
   no(db().as(AN).write('/presence/m01', { online: true, lastSeen: NOW - 9 }));
+  { const d = seed(); d.presence = { m02: { online: true, lastSeen: NOW - 5 } }; ok(db(d).as(ADMIN).write('/presence/m02', null), 'admin xóa được presence khi xóa thành viên'); no(db(d).as(AN).write('/presence/m02', null), 'thành viên không xóa presence người khác'); }
   ok(db().as(AN).write('/activity/p1', { mid: 'm01', type: 'login', at: NOW }));
   no(db().as(AN).write('/activity/p1', { mid: 'm02', type: 'login', at: NOW }), 'giả danh trong nhật ký');
   no(db().as(AN).write('/activity/p1', { mid: 'm01', type: 'hack', at: NOW }), 'loại lạ');

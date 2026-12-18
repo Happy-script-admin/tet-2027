@@ -100,7 +100,7 @@ export function createHarness() {
     if (p === '/__rtdb/stream') {
       const cid = u.searchParams.get('cid');
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' }); res.write(': ok\n\n');
-      const s = { res, disc: [] }; streams.set(cid, s);
+      const s = { res, disc: [] }; streams.set(cid, s); pushAll(); // listen có thể đến trước khi luồng SSE mở xong
       req.on('close', () => { streams.delete(cid); for (const [lid, l] of listeners) if (l.cid === cid) listeners.delete(lid); for (const d of s.disc) { try { write(d.auth, d.path, d.value); } catch { /* */ } } pushAll(); });
       return;
     }
