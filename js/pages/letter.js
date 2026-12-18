@@ -2,7 +2,7 @@
 //  • Có ảnh: mặt trước là lời chúc, mặt sau là ảnh – chạm để lật (xoay 3D, nhấc lên rồi đặt xuống, bóng đổ co giãn).
 //  • Không ảnh: phong thư – chạm để mở nắp, lá thư trượt ra rồi phóng to để đọc; chạm lần nữa để cất lại.
 import { h, fmtZoned, hashStr } from '../util.js';
-import { asset } from '../assets.js';
+import { assetUrl } from '../assets.js';
 import { icon } from '../ui.js';
 import { loadInlinePhoto } from '../db.js';
 import { serverNow } from '../db.js';
@@ -27,7 +27,7 @@ function paperFace({ wish, name, mine, hint }) {
 
 export function createLetter({ mid, name, wish, mine }) {
   const hasPhoto = !!wish.photo;
-  const vars = { '--lw': 'var(--lw)', '--paper-img': `url("${asset('letter_paper')}")`, '--seal-img': `url("${asset('seal')}")`, '--env-img': `url("${asset('letter_envelope')}")` };
+  const vars = { '--paper-img': `url("${assetUrl('letter_paper')}")`, '--seal-img': `url("${assetUrl('seal')}")`, '--env-img': `url("${assetUrl('letter_envelope')}")` };
   const root = h('div.letter' + (hasPhoto ? '.photo' : '.env'), { style: vars, role: 'button', tabindex: 0, 'aria-pressed': 'false',
     'aria-label': hasPhoto ? `Lời chúc của ${name}, có ảnh. Nhấn để lật.` : `Lời chúc của ${name}. Nhấn để mở phong thư.` });
   const shadow = h('div.letter-shadow');

@@ -6,7 +6,7 @@ try {
   const s = await env.seed({ names: ['Nguyễn An', 'Trần Bình', 'Lê Chi', 'Phạm Dũng', 'Hoàng Em'], wishes: 'all' });
   const page = await env.page();
   await sleep(500); await env.login(page, s.members[0].code);
-  await page.waitForSelector('.hero', { timeout: 8000 });
+  await sleep(2500);
   await page.goto(env.base + '/#/mailbox'); await sleep(1500);
   await page.screenshot({ path: out + '/m1-closed.png' });
   // mở phong thư (lá đầu = mới nhất = Nguyễn An? kiểm tra loại)

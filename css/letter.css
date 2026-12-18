@@ -56,7 +56,6 @@
 .env-flap i { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .env-flap .fr { background: #8f2219; } .env-flap .bk { background: #741a12; transform: rotateY(180deg) rotateZ(0); }
 .env-flap .fr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent calc(50% - .6px), rgba(216, 189, 122, .6) calc(50% - .6px), rgba(216, 189, 122, .6) calc(50% + .6px), transparent calc(50% + .6px)) 0 0 / 50% 100% no-repeat, linear-gradient(to bottom left, transparent calc(50% - .6px), rgba(216, 189, 122, .6) calc(50% - .6px), rgba(216, 189, 122, .6) calc(50% + .6px), transparent calc(50% + .6px)) 100% 0 / 50% 100% no-repeat; }
-.env-flap { filter: drop-shadow(0 4px 3px rgba(0,0,0,.3)); }
 .env-seal { position: absolute; z-index: 4; left: 50%; width: 17%; aspect-ratio: 1; margin-left: -8.5%; bottom: calc(var(--eh) - var(--fh) - 7%); background: var(--seal-img, none) center / contain no-repeat; transition: opacity .25s, transform .4s var(--ease); filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
 .env.opening .env-flap, .env.open .env-flap { transform: rotateX(-180deg); z-index: 0; }
 .env.opening .env-seal, .env.open .env-seal { opacity: 0; transform: translateY(-14px) scale(.8); }

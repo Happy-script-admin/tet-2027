@@ -45,5 +45,7 @@ export const ASSETS = {
 /** Đường dẫn ảnh của khóa tài nguyên ('' nếu không có ảnh mặc định). */
 export const asset = (key) => ASSETS[key]?.path || '';
 export const hasAsset = (key) => !!asset(key);
+/** URL tuyệt đối (an toàn khi đặt trong biến CSS: url() trong custom property được tính theo file CSS, không theo trang). */
+export const assetUrl = (key) => { const p = asset(key); return p ? new URL(p, document.baseURI).href : ''; };
 /** Gán ảnh nền cho phần tử qua biến CSS. */
-export function bindBg(el, key, prop = '--bg') { const u = asset(key); el.style.setProperty(prop, u ? `url("${u}")` : 'none'); }
+export function bindBg(el, key, prop = '--bg') { const u = assetUrl(key); el.style.setProperty(prop, u ? `url("${u}")` : 'none'); }

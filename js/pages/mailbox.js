@@ -39,9 +39,8 @@ export default function mailbox() {
       let it = cache.get(k);
       if (!it) {
         const letter = createLetter(x);
-        const dim = h('div.mb-dim', { style: { position: 'absolute', inset: 0, background: '#2e1b14', pointerEvents: 'none', transform: 'translateZ(3px)', borderRadius: '4px' } });
-        const node = h('div.mb-item', { dataset: { mid: x.mid } }, letter.el, dim);
-        it = { ...x, letter, node, dim };
+        const node = h('div.mb-item', { dataset: { mid: x.mid } }, letter.el);
+        it = { ...x, letter, node };
       }
       next.set(k, it); return it;
     });
@@ -62,7 +61,8 @@ export default function mailbox() {
       const s = 1 - 0.13 * Math.min(ad, 2);
       it.node.style.transform = `translate3d(${x.toFixed(1)}px,0,${(-Math.min(ad, 2) * 100).toFixed(0)}px) rotateY(${(-clamp(d, -1.5, 1.5) * 24).toFixed(2)}deg) scale(${s.toFixed(3)})`;
       it.node.style.zIndex = String(100 - Math.round(ad * 10));
-      it.dim.style.opacity = String(clamp(ad * 0.42, 0, 0.82).toFixed(3));
+      // Chỉ lá thư ở giữa giữ nguyên 3D (filter làm phẳng 3D nên chỉ áp cho lá bên cạnh)
+      it.node.style.filter = ad < 0.04 ? 'none' : `brightness(${(1 - clamp(ad * 0.4, 0, 0.62)).toFixed(3)})`;
       if (ad > 2.4) it.node.setAttribute('data-far', ''); else it.node.removeAttribute('data-far');
     });
   }
@@ -78,7 +78,7 @@ export default function mailbox() {
     }
     countEl.textContent = `${idx + 1} / ${items.length}`;
     whoEl.textContent = it.mine ? `${it.name} (bạn)` : it.name;
-    subEl.textContent = (it.letter.hasPhoto ? 'Có kèm ảnh · chạm vào thư để lật' : 'Chạm vào phong thư để mở') + ' · ' + whenText(it.wish.updatedAt);
+    subEl.textContent = (it.letter.hasPhoto ? 'Có kèm ảnh · chạm vào thư để lật' : 'Chạm vào phong thư để mở / cất') + ' · ' + whenText(it.wish.updatedAt);
     prev.disabled = idx <= 0; next.disabled = idx >= items.length - 1;
   }
 
@@ -122,7 +122,7 @@ export default function mailbox() {
   });
   const end = (e) => {
     if (!drag) return; const d = drag; drag = null; stage.classList.remove('drag');
-    if (d.moved) { go(Math.round(pos - (d.vx * 120) / stepPx())); return; }
+    if (d.moved) { go(Math.round(pos - (d.vx * 70) / stepPx())); return; }
     if (e.type === 'pointercancel') return;
     if (performance.now() - d.t > 500) return;
     const node = d.target.closest?.('.mb-item'); if (!node) return;
