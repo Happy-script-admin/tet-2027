@@ -40,7 +40,9 @@ for (const g of Object.keys(DEFAULTS.games)) pick.append(new Option(g, g, false,
 pick.onchange = () => { q.set('game', pick.value); location.search = q.toString(); };
 document.getElementById('sb-name').textContent = id + ' · ' + seed;
 
-const mod = (await import(`../js/games/${id}.js`)).default;
+const lib = await import(`../js/games/${id}.js`);
+const mod = lib.default;
+window.__lib = lib;
 const cfg = { ...DEFAULTS.games[id] };
 if (q.get('maxMs')) cfg.maxMs = +q.get('maxMs');
 const root = document.getElementById('sb-root');
@@ -50,6 +52,7 @@ if (rm) document.documentElement.classList.add('reduce-motion');
 const ctx = {
   root, seed, cfg,
   asset: (k) => (pathOf(k) ? '../' + pathOf(k) : ''),
+  assetUrl: (k) => (pathOf(k) ? new URL('../' + pathOf(k), location.href).href : ''),
   hasAsset: (k) => !!pathOf(k),
   vibrate: () => {}, reduceMotion: rm,
   elapsed: () => (t0 ? performance.now() - t0 : 0),

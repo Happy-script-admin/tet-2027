@@ -26,7 +26,7 @@
 .face .edge { position: absolute; inset: 0; pointer-events: none; box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 0 0 1px rgba(120, 80, 30, .25) inset; border-radius: 3px; }
 
 /* Giấy thư */
-.paper { position: absolute; inset: 0; background: #fbf3de var(--paper-img, none) center / 100% 100% no-repeat; border-radius: 4px; color: #3a2418; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .35)); }
+.paper:not(.btn) { position: absolute; inset: 0; background: #fbf3de var(--paper-img, none) center / 100% 100% no-repeat; border-radius: 4px; color: #3a2418; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .35)); }
 .paper-body { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 13% 12% 12%; }
 .wish-text { flex: 1; min-height: 0; overflow: auto; margin: 0; font: 400 19px/1.62 var(--f-hand); white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: none; text-wrap: pretty; }
 .wish-text::-webkit-scrollbar { display: none; }

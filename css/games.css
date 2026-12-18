@@ -121,3 +121,117 @@
 .g-catch-fx.big { color: var(--mai); font-size: 28px; }
 .g-catch-fx.neg { color: #ff9a8a; }
 .g-catch.rm .g-catch-basket img { animation: none !important; }
+
+/* ───────── Đuổi hình bắt chữ ───────── */
+.g-guess-bar, .g-hunt-bar { flex: none; height: 5px; border-radius: 3px; background: rgba(42, 26, 20, .12); overflow: hidden; }
+.g-guess-barfill, .g-hunt-barfill { display: block; height: 100%; background: var(--gold); transform-origin: left center; }
+.g-guess-barfill.low { background: var(--son); }
+.g-guess-card {
+  flex: 1; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px;
+  background: #fbf1dc; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 0 0 5px rgba(251, 241, 220, .5), 0 14px 28px -22px rgba(60, 30, 10, .6);
+  text-align: center;
+}
+.g-guess-card.in { animation: g-guess-in .45s var(--ease); }
+.g-guess-card.shake { animation: g-guess-shake .4s linear; }
+@keyframes g-guess-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+@keyframes g-guess-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.g-guess-clue { display: grid; place-items: center; min-height: 90px; width: 100%; }
+.g-guess-clue img { max-width: 100%; max-height: 34vh; border-radius: 12px; object-fit: contain; }
+.g-guess-emoji { font-size: clamp(54px, 17vw, 92px); line-height: 1.1; letter-spacing: .06em; filter: drop-shadow(0 4px 0 rgba(42, 26, 20, .08)); }
+.g-guess-hint { font: 600 12px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.g-guess-mask { min-height: 28px; font: 900 italic 24px/1.2 var(--f-display); letter-spacing: .12em; color: var(--son); opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .4s var(--ease); }
+.g-guess-mask.on { opacity: 1; transform: none; }
+.g-guess-fb { flex: none; min-height: 22px; margin: 0; text-align: center; font: 600 14.5px/1.4 var(--f-body); color: var(--ink-2); }
+.g-guess-fb.good { color: var(--jade); }
+.g-guess-fb.bad { color: var(--son); }
+.g-guess-form { flex: none; display: flex; flex-direction: column; gap: 10px; }
+.g-guess-input {
+  width: 100%; min-height: 54px; padding: 0 18px; border-radius: 14px; border: 1.5px solid var(--line); background: #fffaf0; color: var(--ink);
+  font: 600 19px/1 var(--f-body); text-align: center; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.g-guess-input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(176, 138, 58, .18); }
+.g-guess-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+.g-guess-actions .btn { min-height: 52px; padding: 0 10px; }
+.g-guess.rm .g-guess-card { animation: none !important; }
+
+/* ───────── Tìm lộc ẩn ───────── */
+.g-hunt-wrap { flex: 1; min-height: 0; display: grid; place-items: center; }
+.g-hunt-stage {
+  position: relative; touch-action: manipulation; border-radius: 14px; overflow: hidden; background: #efe0bf;
+  box-shadow: 0 0 0 1px var(--line), 0 0 0 6px rgba(251, 241, 220, .55), 0 16px 30px -22px rgba(60, 30, 10, .7); cursor: crosshair;
+}
+.g-hunt-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.g-hunt-item { position: absolute; width: var(--sz, 30px); height: var(--sz, 30px); margin: calc(var(--sz, 30px) / -2) 0 0 calc(var(--sz, 30px) / -2); transform: rotate(var(--rot, 0deg)); object-fit: contain; pointer-events: none; }
+.g-hunt-item.found { animation: g-hunt-found .6s var(--ease) both; filter: drop-shadow(0 0 0 var(--gold)); }
+.g-hunt-item.found::after { content: ''; }
+@keyframes g-hunt-found { 0% { transform: rotate(var(--rot)) scale(1); } 45% { transform: rotate(var(--rot)) scale(2.1); } 100% { transform: rotate(0) scale(1.5); opacity: .0; } }
+.g-hunt-item.reveal { animation: g-hunt-reveal .9s var(--ease) both; }
+@keyframes g-hunt-reveal { 0% { transform: rotate(var(--rot)) scale(1); } 40% { transform: rotate(var(--rot)) scale(2.4); } 100% { transform: rotate(var(--rot)) scale(1.8); } }
+.g-hunt-fx { transform: translate(-50%, -10px); z-index: 3; font-size: 22px; }
+.g-hunt-fx.good { color: var(--jade); text-shadow: 0 0 3px #fff8e6, 0 0 3px #fff8e6; }
+.g-hunt-fx.bad { color: var(--son); text-shadow: 0 0 3px #fff8e6, 0 0 3px #fff8e6; }
+.g-hunt-miss { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 2px solid var(--son); opacity: 0; pointer-events: none; animation: g-hunt-miss .5s var(--ease); }
+@keyframes g-hunt-miss { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(1.5); } }
+.g-hunt-ring {
+  position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 3px dashed var(--jade); pointer-events: none; z-index: 2;
+  box-shadow: 0 0 0 2px rgba(255, 248, 230, .7); animation: g-hunt-ring 1.6s ease-in-out infinite;
+}
+@keyframes g-hunt-ring { 50% { transform: translate(-50%, -50%) scale(1.06); opacity: .75; } }
+.g-hunt-actions { flex: none; display: flex; justify-content: center; }
+.g-hunt-actions .btn { min-width: 200px; min-height: 48px; }
+.g-hunt.rm .g-hunt-item, .g-hunt.rm .g-hunt-ring { animation-duration: .01ms; }
+
+/* ───────── Danh sách trò chơi (#/games) ───────── */
+.gl h1.title-l { margin: 8px 0 6px; }
+.gl-intro { margin: 0 0 16px; font-size: 14.5px; line-height: 1.5; }
+.gl-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.gl-sum-cell { padding: 12px 14px; background: rgba(255, 251, 240, .6); border: 1px solid var(--line); border-radius: 14px; display: grid; gap: 6px; }
+.gl-sum-cell b { font: 900 italic 28px/1 var(--f-display); color: var(--son); font-variant-numeric: lining-nums; }
+.gl-list { display: grid; gap: 14px; }
+.gl-card { display: grid; grid-template-columns: 84px 1fr; gap: 14px; padding: 14px; background: #fbf1dc; border: 1px solid var(--line); border-radius: 18px; animation: rise .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.gl-card.is-open { border-color: rgba(163, 40, 31, .4); box-shadow: var(--shadow); }
+.gl-thumb { display: grid; place-items: center; align-self: start; width: 84px; height: 112px; border-radius: 12px; background: var(--paper-3); overflow: hidden; }
+.gl-thumb img { width: 86%; height: 86%; object-fit: contain; }
+.gl-emoji { font-size: 44px; }
+.gl-top { display: grid; justify-items: start; gap: 7px; }
+.gl-title { margin: 0; font: 700 italic 20px/1.2 var(--f-display); }
+.gl-top .pill { flex: none; font-size: 11px; padding: 5px 9px; }
+.gl-desc { margin: 6px 0 8px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.gl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 12px; color: var(--ink-3); margin-bottom: 10px; }
+.dot-sep { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+.gl-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.gl-stats small { display: block; font: 600 10.5px/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 7px; }
+.gl-stats b { font: 900 italic 22px/1 var(--f-display); color: var(--son); font-variant-numeric: lining-nums; }
+.gl-left { font-size: 12px; color: var(--ink-3); margin-left: 6px; }
+.gl-stats .g-pips { display: inline-flex; vertical-align: middle; }
+.gl-card .btn { min-height: 46px; }
+
+/* ───────── Khung chạy trò chơi (#/game/<id>) ───────── */
+.gh { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--paper); background-image: var(--noise); }
+.gh-bar { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: calc(4px + var(--safe-t)) 12px 4px; border-bottom: 1px solid var(--line); }
+.gh-x { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--ink-2); }
+.gh-x svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gh-title { flex: 1; margin: 0; font: 700 italic 19px/1.2 var(--f-display); text-align: center; }
+.gh-badge { min-width: 70px; text-align: right; font: 600 12px/1 var(--f-body); color: var(--ink-3); letter-spacing: .06em; }
+.gh-body { flex: 1; min-height: 0; position: relative; overflow-y: auto; }
+.gh-stage { position: absolute; inset: 0; }
+.gh-intro, .gh-result, .gh-msg { max-width: 520px; margin: 0 auto; padding: 18px 20px calc(24px + var(--safe-b)); display: flex; flex-direction: column; gap: 14px; }
+.gh-msg { align-items: center; text-align: center; padding-top: 18vh; }
+.gh-card { padding: 16px 18px; background: #fbf1dc; border: 1px solid var(--line); border-radius: 16px; }
+.gh-list { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.gh-warn { margin: 0; font-size: 13px; line-height: 1.5; color: var(--son-deep); text-align: center; }
+.gh-count { height: 100%; display: grid; place-content: center; justify-items: center; gap: 10px; }
+.gh-count-n { font: 900 italic 120px/1 var(--f-display); color: var(--son); font-variant-numeric: lining-nums; }
+.gh-count-n.tick { animation: g-count .8s var(--ease) both; }
+@keyframes g-count { 0% { transform: scale(1.6); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 100% { transform: scale(.9); opacity: .25; } }
+.gh-result { align-items: center; text-align: center; padding-top: 7vh; }
+.gh-score { display: grid; gap: 4px; justify-items: center; }
+.gh-score-n { font: 900 italic 96px/1 var(--f-display); color: var(--son); font-variant-numeric: lining-nums; }
+.gh-score small { font-size: 14px; color: var(--ink-3); }
+.gh-facts { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; }
+.gh-facts > div { padding: 10px 6px; background: rgba(255, 251, 240, .6); border: 1px solid var(--line); border-radius: 12px; }
+.gh-facts small { display: block; font: 600 10px/1.2 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.gh-facts b { font: 900 italic 22px/1 var(--f-display); color: var(--ink); font-variant-numeric: lining-nums; }
+.gh-praise { margin: 0 0 6px; font: 500 italic 17px/1.4 var(--f-display); color: var(--ink-2); }
+.gh-result .btn, .gh-intro .btn { width: 100%; }
+.g-chip b, .g-chip.col b, .g-hud b { font-variant-numeric: lining-nums tabular-nums; }

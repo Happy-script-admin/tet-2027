@@ -122,7 +122,7 @@ export default function home({ nav }) {
     const pr = S.config.prizes;
     if (!pr.length) { prizeEl.replaceChildren(); return; }
     const top1 = [...pr].sort((a, b) => a.from - b.from)[0];
-    prizeEl.replaceChildren(h('span.eyebrow', 'Lì xì dành cho Top 20'), h('div.prize-big', fmtMoney(prizeTotal(pr))), h('p.muted.small', `Hạng nhất nhận ${fmtMoney(top1.amount)}. Mọi thành viên có điểm đều có phong bao.`));
+    prizeEl.replaceChildren(h('span.eyebrow', 'Lì xì dành cho Top 20'), h('div.prize-big', fmtMoney(prizeTotal(pr))), h('p.muted.small', `Hạng nhất nhận ${fmtMoney(top1.amount)}. Top 20 đều có phong bao.`));
   }
 
   function openWarp() {

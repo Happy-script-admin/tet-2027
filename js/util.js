@@ -97,6 +97,14 @@ export function fmtDuration(ms) {
   return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
 }
 
+/** Chuỗi ngắn gọn: "2 ngày 3 giờ", "3 giờ 12 phút", "12 phút 5 giây". */
+export function fmtDurText(ms) {
+  const { d, h, m, s } = fmtDuration(ms);
+  if (d) return `${d} ngày ${h} giờ`;
+  if (h) return `${h} giờ ${m} phút`;
+  return `${m} phút ${s} giây`;
+}
+
 // ───────── Ngẫu nhiên có hạt giống ─────────
 export function hashStr(str) { // cyrb53
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;

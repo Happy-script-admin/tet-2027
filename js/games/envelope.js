@@ -1,181 +1,113 @@
-// Trò "Bóc phong bao": 12 phong bao (11 có tiền + 1 quả pháo), tối đa 5 lượt, giữ lộc hoặc mở tiếp.
+// Bóc phong bao – may rủi có quyết định: dừng đúng lúc để giữ lộc, hay tham mở thêm?
+// 12 phong bao: 11 có điểm {20,20,30,30,40,40,50,50,60,60,80} + 1 quả pháo. Mở tối đa 5.
+// Trúng pháo: mất nửa số đã gom (làm tròn xuống) và dừng. Điểm = số gom được lúc dừng.
 import { h, rng, shuffle, clamp } from '../util.js';
 
-export const ENVELOPE_VALUES = [20, 20, 30, 30, 40, 40, 50, 50, 60, 60, 80]; // 0 = pháo thêm ở dưới
-export const ENVELOPE_MAX_PICKS = 5;
+export const VALUES = [20, 20, 30, 30, 40, 40, 50, 50, 60, 60, 80];
+export const MAX_PICKS = 5;
+export const BOOM = 0;
 
-/** Bố cục 12 phong bao theo seed: mảng số, 0 là quả pháo. */
-export function envelopeLayout(seed) {
-  return shuffle([...ENVELOPE_VALUES, 0], rng(String(seed) + ':envelope'));
-}
-
-/**
- * Tính điểm từ chuỗi giá trị đã mở (theo thứ tự). Dừng ở pháo (mất nửa số đã gom, làm tròn xuống) hoặc sau 5 bao.
- * Người chơi giữ lộc = dừng mở: điểm là số đã gom.
- */
-export function scoreEnvelope(opened) {
-  let pot = 0, n = 0, exploded = false;
-  for (const v of opened) {
-    if (n >= ENVELOPE_MAX_PICKS) break;
+/** Bố cục phong bao theo seed: mảng 12 phần tử, 0 = pháo. */
+export const deal = (seed) => shuffle([...VALUES, BOOM], rng(seed + ':env'));
+/** Tính điểm từ chuỗi ô đã mở theo thứ tự và việc có dừng chủ động hay không (hàm thuần, dùng cho kiểm thử). */
+export function settle(layout, picks) {
+  let pot = 0; let n = 0; let boom = false;
+  for (const i of picks) {
+    if (n >= MAX_PICKS) break;
     n++;
-    if (v === 0) { pot = Math.floor(pot / 2); exploded = true; break; }
-    pot += v;
+    if (layout[i] === BOOM) { pot = Math.floor(pot / 2); boom = true; break; }
+    pot += layout[i];
   }
-  return { score: pot, opens: n, exploded };
-}
-
-export function envelopeDetail(opened) {
-  const { score, opens, exploded } = scoreEnvelope(opened);
-  return exploded ? `${opens} bao · dính pháo, còn ${score}` : `${opens} bao · giữ lộc ${score}`;
+  return { pot, opened: n, boom };
 }
 
 export default {
   id: 'envelope',
   maxScore: 300,
   rules: [
-    'Có 12 phong bao: 11 bao có lộc, 1 bao là quả pháo.',
-    'Mỗi lượt chọn một phong bao, tối đa 5 lượt.',
-    'Sau mỗi lần mở, bạn chọn: giữ lộc để chốt điểm, hoặc mở tiếp để thử vận may.',
-    'Mở trúng pháo: mất một nửa số lộc đã gom và kết thúc ngay.',
+    'Có 12 phong bao úp: 11 phong bao có điểm lộc, 1 phong bao là quả pháo.',
+    'Chạm để mở từng phong bao, tối đa 5 cái. Điểm mở được sẽ cộng vào “lộc đã gom”.',
+    'Sau mỗi lần mở, bạn chọn “Giữ lộc” để chốt điểm, hoặc mở tiếp.',
+    'Trúng quả pháo: mất một nửa lộc đã gom (làm tròn xuống) và kết thúc ngay.',
   ],
-  scoring: [
-    'Điểm = số lộc đã gom khi bạn giữ lộc (hoặc sau bao thứ 5).',
-    'Trúng pháo: còn lại một nửa số đã gom, làm tròn xuống.',
-    'Các bao có lộc: 20, 20, 30, 30, 40, 40, 50, 50, 60, 60, 80. Tối đa 300 điểm.',
-  ],
+  scoring: ['Điểm = lộc đã gom khi bạn giữ lộc / mở đủ 5 / trúng pháo.', 'Điểm lộc các phong bao: 20, 20, 30, 30, 40, 40, 50, 50, 60, 60, 80. Tối đa 300.'],
   create(ctx) {
-    const layout = envelopeLayout(ctx.seed);
-    const cfg = ctx.cfg || {};
-    const rm = !!ctx.reduceMotion;
-    const limitMs = Math.max(6000, (cfg.maxMs || 300000) - 6000);
-    const opened = [];          // giá trị theo thứ tự mở
-    const openedIdx = new Set();
-    let phase = 'choose';       // choose | decide | over
-    let pot = 0, finished = false, destroyed = false, started = false;
+    const { root, cfg } = ctx;
+    const layout = deal(ctx.seed);
+    const picks = [];
+    let pot = 0; let over = false; let busy = false; let t0 = 0; let watch = 0;
     const timers = new Set();
-    const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); return t; };
+    const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
+    if (ctx.reduceMotion) root.classList.add('rm');
 
-    // ── DOM
-    const pips = Array.from({ length: ENVELOPE_MAX_PICKS }, () => h('i.g-pip'));
-    const potEl = h('b.g-envelope-pot', '0');
-    const hud = h('div.g-hud',
-      h('div.g-chip', h('span.g-chip-l', 'Lượt'), h('span.g-pips', pips)),
-      h('div.g-chip.big', h('span.g-chip-l', 'Đã gom'), potEl));
+    const potEl = h('b', '0');
+    const pips = Array.from({ length: MAX_PICKS }, () => h('i.g-pip'));
+    const msg = h('p.g-envelope-msg', 'Chạm một phong bao để mở.');
+    const keep = h('button.btn.gold', { type: 'button', disabled: true, onclick: () => stop('keep') }, 'Giữ lộc');
+    const grid = h('div.g-envelope-grid');
+    const stage = h('div.g-envelope-stage', grid);
     const cells = layout.map((v, i) => {
-      const closed = h('img.g-envelope-img.closed', { src: ctx.asset('envelope_closed'), alt: '', draggable: 'false' });
-      const open = h('img.g-envelope-img.open', { src: ctx.asset('envelope_open'), alt: '', draggable: 'false' });
-      const crack = h('img.g-envelope-img.crack', { src: ctx.asset('envelope_cracker'), alt: '', draggable: 'false' });
-      const amt = h('span.g-envelope-amt');
-      const btn = h('button.g-envelope-cell', { type: 'button', 'aria-label': `Phong bao ${i + 1}`, onclick: () => pick(i) },
-        h('span.g-envelope-inner', closed, open, crack, amt));
-      btn.style.setProperty('--i', i);
-      return { btn, amt, v };
+      const cell = h('button.g-envelope-cell', { type: 'button', style: { '--i': i }, 'aria-label': `Phong bao ${i + 1}`, onclick: () => open(i) },
+        h('span.g-envelope-inner',
+          h('img.g-envelope-img.closed', { src: ctx.asset('envelope_closed'), alt: '', draggable: 'false' }),
+          h('img.g-envelope-img.open', { src: ctx.asset('envelope_open'), alt: '', draggable: 'false' }),
+          h('img.g-envelope-img.crack', { src: ctx.asset('envelope_cracker'), alt: '', draggable: 'false' }),
+          h('span.g-envelope-amt')));
+      grid.append(cell);
+      return cell;
     });
-    const grid = h('div.g-envelope-grid', cells.map((c) => c.btn));
-    const gridWrap = h('div.g-envelope-stage', grid);
-    const msg = h('p.g-envelope-msg', { 'aria-live': 'polite' });
-    const keepBtn = h('button.btn.gold.grow', { type: 'button', onclick: () => keep() }, 'Giữ lộc');
-    const moreBtn = h('button.btn.ghost.grow', { type: 'button', onclick: () => more() }, 'Mở tiếp');
-    const actions = h('div.g-envelope-actions', keepBtn, moreBtn);
-    const panel = h('div.g-envelope-panel', msg, actions);
-    const el = h('div.g-game.g-envelope' + (rm ? '.rm' : ''), hud, gridWrap, panel);
-    ctx.root.append(el);
+    root.append(h('div.g-game.g-envelope',
+      h('div.g-hud', h('div.g-chip.big', h('span.g-chip-l', 'Lộc đã gom'), potEl), h('div.g-chip', h('span.g-chip-l', 'Đã mở'), h('div.g-pips', pips))),
+      stage,
+      h('div.g-envelope-panel', msg, h('div.g-envelope-actions', keep))));
 
-    function layoutGrid() {
-      const W = gridWrap.clientWidth, H = gridWrap.clientHeight;
-      if (!W || !H) return;
-      const gap = clamp(W * 0.025, 6, 14);
-      let best = null;
-      for (const cols of [4, 3]) {
-        const rows = 12 / cols;
-        const cw = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) * 0.75);
-        if (!best || cw > best.cw) best = { cols, cw };
-      }
-      const cw = Math.floor(clamp(best.cw, 44, 150));
-      grid.style.setProperty('--cw', cw + 'px');
-      grid.style.setProperty('--cols', best.cols);
-      grid.style.setProperty('--gap', gap + 'px');
+    const label = (v) => (v === BOOM ? 'Pháo!' : String(v));
+    function fit() {
+      const W = root.clientWidth || 360; const H = stage.clientHeight || 420; const gap = 8;
+      const cw = Math.floor(Math.min((W - 32 - gap * 3) / 4, ((H - gap * 2) / 3) * 0.75));
+      grid.style.setProperty('--cw', clamp(cw, 52, 120) + 'px'); grid.style.setProperty('--gap', gap + 'px');
     }
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(layoutGrid) : null;
-    ro?.observe(gridWrap); layoutGrid();
+    const onResize = () => fit();
 
-    function setMsg(t) { msg.textContent = t; }
-    function setPhase(p) {
-      phase = p;
-      el.dataset.phase = p; // chỉ trạng thái giao diện, không chứa đáp án
-      actions.hidden = p !== 'decide';
-      grid.classList.toggle('locked', p !== 'choose');
-      cells.forEach((c, i) => { c.btn.disabled = p !== 'choose' || openedIdx.has(i); });
-      pips.forEach((p2, i) => { p2.classList.toggle('on', i < opened.length); });
-    }
-    function showPot(n) { potEl.textContent = String(n); if (!rm) { potEl.classList.remove('pop'); void potEl.offsetWidth; potEl.classList.add('pop'); } }
-
-    function pick(i) {
-      if (!started || finished || phase !== 'choose' || openedIdx.has(i)) return;
-      const c = cells[i]; const v = c.v;
-      openedIdx.add(i); opened.push(v);
-      c.btn.classList.add('is-open');
-      if (v === 0) {
-        c.btn.classList.add('boom');
-        ctx.vibrate?.([50, 40, 90]);
-        const res = scoreEnvelope(opened);
-        c.amt.textContent = 'Pháo!';
-        pot = res.score; showPot(pot);
-        setMsg(`Đùng! Pháo nổ, lộc còn một nửa: ${pot}.`);
-        setPhase('over'); revealRest(); later(() => end(), rm ? 700 : 1700);
+    function setPot(v) { pot = v; potEl.textContent = String(v); potEl.classList.remove('pop'); void potEl.offsetWidth; potEl.classList.add('pop'); }
+    function open(i) {
+      if (over || busy || picks.includes(i)) return;
+      picks.push(i); const v = layout[i]; const cell = cells[i];
+      pips[picks.length - 1].classList.add('on');
+      cell.querySelector('.g-envelope-amt').textContent = label(v);
+      cell.classList.add('is-open'); cell.disabled = true;
+      if (v === BOOM) {
+        cell.classList.add('boom'); ctx.vibrate([40, 40, 80]);
+        const lost = Math.ceil(pot / 2);
+        msg.textContent = lost ? `Trúng pháo! Mất ${lost} điểm lộc.` : 'Trúng pháo! May là chưa gom gì.';
+        setPot(Math.floor(pot / 2)); keep.disabled = true; busy = true;
+        later(() => stop('boom'), 1700);
         return;
       }
-      ctx.vibrate?.(14);
-      pot += v; c.amt.textContent = String(v); showPot(pot);
-      if (opened.length >= ENVELOPE_MAX_PICKS) {
-        setMsg(`Đã mở đủ ${ENVELOPE_MAX_PICKS} bao. Lộc của bạn: ${pot}.`);
-        setPhase('over'); revealRest(); later(() => end(), rm ? 700 : 1500);
-        return;
-      }
-      setMsg(`Được ${v}! Còn ${ENVELOPE_MAX_PICKS - opened.length} lượt. Giữ lộc hay mở tiếp?`);
-      keepBtn.textContent = `Giữ lộc · ${pot}`;
-      setPhase('decide');
-      later(() => keepBtn.focus?.({ preventScroll: true }), 50);
+      ctx.vibrate(18); setPot(pot + v);
+      if (picks.length >= MAX_PICKS) { msg.textContent = `+${v}! Đã mở đủ ${MAX_PICKS} phong bao.`; keep.disabled = true; busy = true; later(() => stop('full'), 1200); return; }
+      keep.disabled = false; keep.textContent = `Giữ lộc ${pot}`;
+      const left = layout.length - picks.length; const boomLeft = !picks.some((p) => layout[p] === BOOM);
+      msg.textContent = `+${v}! Còn ${left} phong bao${boomLeft ? ', trong đó có 1 quả pháo' : ''}. Giữ lộc hay mở tiếp?`;
     }
-    function revealRest() {
-      cells.forEach((c, i) => {
-        if (openedIdx.has(i)) return;
-        c.btn.classList.add('ghost-reveal');
-        c.amt.textContent = c.v === 0 ? 'Pháo' : String(c.v);
-        c.btn.classList.add(c.v === 0 ? 'ghost-crack' : 'ghost-open');
-      });
-    }
-    function keep() {
-      if (finished || phase !== 'decide') return;
-      ctx.vibrate?.(20);
-      setMsg(`Đã giữ lộc: ${pot}. Chúc mừng!`);
-      setPhase('over'); revealRest(); later(() => end(), rm ? 500 : 1200);
-    }
-    function more() {
-      if (finished || phase !== 'decide') return;
-      setMsg('Chọn một phong bao nữa. Coi chừng pháo!');
-      setPhase('choose');
-    }
-    function end() {
-      if (finished) return;
-      finished = true;
-      const res = scoreEnvelope(opened);
-      ctx.finish(res.score, envelopeDetail(opened));
+    function stop(why) {
+      if (over) return; over = true; busy = true; keep.disabled = true;
+      grid.classList.add('locked');
+      layout.forEach((v, i) => { if (picks.includes(i)) return; const c = cells[i]; c.disabled = true; c.querySelector('.g-envelope-amt').textContent = label(v); c.classList.add('ghost-reveal', v === BOOM ? 'ghost-crack' : 'ghost-open'); });
+      if (why === 'keep') msg.textContent = `Giữ lộc ${pot} điểm. Chúc mừng!`;
+      else if (why === 'full') msg.textContent = `Mở đủ 5 phong bao: ${pot} điểm.`;
+      const s = settle(layout, picks);
+      const word = why === 'boom' ? 'trúng pháo' : why === 'keep' ? 'giữ lộc' : why === 'time' ? 'hết giờ' : 'mở đủ 5';
+      later(() => ctx.finish(s.pot, `${s.opened} phong bao · ${word}`), ctx.reduceMotion ? 300 : 1100);
     }
 
     return {
       start() {
-        started = true;
-        setPhase('choose');
-        setMsg('Chọn một phong bao. Trong 12 bao có 1 quả pháo, hãy cẩn thận.');
-        // Hết giờ an toàn: tự giữ lộc trước hạn của host.
-        later(() => { if (!finished) { phase = 'over'; end(); } }, limitMs);
+        t0 = performance.now(); fit(); addEventListener('resize', onResize);
+        const limit = Math.max(5000, (cfg.maxMs || 300000) - 12000);
+        watch = setInterval(() => { if (!over && performance.now() - t0 > limit) stop('time'); }, 1000);
       },
-      destroy() {
-        destroyed = true; finished = true;
-        timers.forEach(clearTimeout); timers.clear();
-        ro?.disconnect(); el.remove();
-      },
+      destroy() { over = true; clearInterval(watch); timers.forEach(clearTimeout); timers.clear(); removeEventListener('resize', onResize); root.replaceChildren(); },
     };
   },
 };

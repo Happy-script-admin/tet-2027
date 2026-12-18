@@ -265,8 +265,9 @@ export async function beginAttempt(gameId) {
 export async function finishAttempt(att, score, detail = '') {
   const mid = S.session.mid;
   score = Math.max(0, Math.round(score));
-  const patch = { finishedAt: F.serverTimestamp(), score, detail: String(detail).slice(0, 400) };
-  await F.update(R(`attempts/${att.gameId}/${mid}/${att.aid}`), patch);
+  // Ghi đè nguyên nút lượt chơi bằng set(): Rules thấy data = bản ghi lúc bắt đầu, newData = bản ghi hoàn chỉnh,
+  // nên cách đánh giá không phụ thuộc vào việc update() được tách theo từng khóa con hay không.
+  await F.set(R(`attempts/${att.gameId}/${mid}/${att.aid}`), { startedAt: att.startedAt, finishedAt: F.serverTimestamp(), score, detail: String(detail).slice(0, 400) });
   F.push(R('activity'), { mid, type: 'game_finish', game: att.gameId, score, at: F.serverTimestamp() }).catch(() => {});
   return score;
 }
