@@ -57,8 +57,8 @@ export default {
 |---|---|---|
 | `envelope` Bóc phong bao | 300 | 12 phong bao xáo theo seed: 11 có tiền {20,20,30,30,40,40,50,50,60,60,80} + 1 quả pháo. Mỗi lượt chọn 1 phong bao (tối đa 5). Sau mỗi lần mở được **Giữ lộc** (chốt điểm) hoặc mở tiếp. Mở trúng pháo: mất một nửa số đã gom (làm tròn xuống) và kết thúc. Điểm = tổng chốt. |
 | `memory` Lật thẻ | 300 | lưới 4×4 (8 cặp), tối đa 120s. Điểm = cặp×15 + thưởng thời gian `clamp(round(120 − giây×1.5),0,120)` (chỉ khi ghép đủ 8 cặp) + thưởng ít lượt `clamp(60 − 4×(lượt−8),0,60)` (lượt = một lần lật 2 thẻ). |
-| `catch` Hứng lộc | 450 | 45s, túi 75 vật phẩm xáo theo seed: 40 lì xì đỏ +6, 10 thỏi vàng +15, 5 bánh chưng +10, 20 pháo −10. Thả đều mỗi 600ms (theo đồng hồ, không theo frame). Điểm = max(0, tổng). Kéo ngang để di chuyển mâm; phím ←/→ trên máy tính. |
-| `guess` Đuổi hình bắt chữ | 400 | 8 câu lấy theo seed từ ngân hàng ≥14 câu (`data/puzzles.js`), 25s/câu, nhập đáp án (bỏ dấu, không phân biệt hoa thường). Đúng: 30 + ceil(20×giây còn lại/25) (tối đa 50). Dùng gợi ý (chữ cái đầu + số chữ): −10 cho câu đó. Hết giờ: 0 điểm, hiện đáp án. Đáp án lưu **dạng băm SHA-256** (không có chuỗi đáp án thô trong JS). |
+| `catch` Hứng lộc | 450 | 45s, túi 75 vật phẩm xáo theo seed: 40 lì xì đỏ +6, 10 thỏi vàng +15, 5 bánh chưng +10, 20 pháo −10. Thả đều mỗi 560ms (theo đồng hồ, không theo frame), thời gian rơi 2,1–2,6s theo seed. Điểm = max(0, tổng). Kéo ngang để di chuyển mâm; phím ←/→ trên máy tính. |
+| `guess` Đuổi hình bắt chữ | 400 | 8 câu lấy theo seed từ ngân hàng ≥14 câu (`data/puzzles.js`), 25s/câu, nhập đáp án (bỏ dấu, không phân biệt hoa thường). Đúng: 30 + ceil(20×giây còn lại/25) (tối đa 50). Dùng gợi ý (chữ cái đầu + số chữ): −10 cho câu đó. Hết giờ: 0 điểm (chỉ hiện gợi ý dạng chữ cái đầu, không hiện đáp án vì mã nguồn không chứa đáp án thô). Đáp án lưu **dạng băm SHA-256** (không có chuỗi đáp án thô trong JS). |
 | `hunt` Tìm lộc ẩn | 400 | 75s, 8 phong bao nhỏ đặt ngẫu nhiên theo seed (cách nhau tối thiểu, tránh mép) trên ảnh `hunt_bg`. Tìm thấy: 35 + ceil(15×giây còn lại/75) (tối đa 50). Chạm sai: −5 (không âm tổng), bỏ qua chạm liên tiếp <250ms. Nút gợi ý "Ra-đa" (−10, một lần mỗi phong bao) khoanh vùng 25% chiều rộng quanh phong bao gần nhất chưa tìm. |
 
 ## Hợp đồng trang Admin
@@ -74,3 +74,25 @@ Quyền thực sự do Firebase Rules (`admins/<uid>`), UI chỉ để thân thi
 `firebase/database.rules.json` bằng targaryen cho từng đọc/ghi theo danh tính đăng nhập**, hỗ trợ ServerValue.TIMESTAMP,
 `.info/serverTimeOffset`, `onValue` thời gian thực (SSE), multi-path `update`, `onDisconnect`. Điều này cho phép chạy đúng mã
 ứng dụng thật trên trình duyệt thật và kiểm chứng luồng đăng nhập, phân quyền, ghi dữ liệu, đồng bộ.
+
+## Ghi chú triển khai đã kiểm chứng
+
+- **Nộp điểm dùng `set()` cả nút lượt chơi** (`startedAt` giữ nguyên + `finishedAt` + `score` + `detail`) thay vì `update()` theo từng khóa con.
+  Lý do: cách Rules đánh giá `update()` nhiều khóa con có thể khác nhau giữa các trình mô phỏng; `set()` cho `data` = bản ghi lúc bắt đầu và `newData` = bản ghi hoàn chỉnh, nên luôn rõ ràng. Bộ kiểm tra bảo mật tích hợp (tab Bảo mật) dùng đúng cách ghi này.
+- `presence/<mã>` cho phép Admin ghi (để xóa khi xóa thành viên); thiếu quyền này, `adminDeleteMember` (một lệnh `update` nhiều đường dẫn) bị từ chối cả gói. Đã có test trong `tests/rules.test.mjs`.
+- Phần chứa số điểm trong DOM của "Bóc phong bao" chỉ được điền khi phong bao đã mở (không lộ bố cục bằng cách xem DOM).
+- Thứ tự lớp hiển thị: tab bar 50 < khung chơi game (`.gh`) 60 < hộp thoại 100 < toast.
+
+## Cách chạy các bộ kiểm thử
+
+```
+npm install
+node --test tests/*.test.mjs                 # Rules (targaryen), thiên văn, tài nguyên, tài liệu
+node tests/e2e/games-play.mjs                # chơi tự động 5 trò trong tests/game-sandbox.html (cần Chrome)
+node tests/e2e/play-flow.mjs                 # đăng nhập → chơi → ghi điểm → xếp hạng, có áp Rules thật
+node tests/e2e/admin.mjs                     # Admin ↔ người chơi, tấn công quyền, khóa/chốt, tự kiểm tra bảo mật
+node tests/e2e/realtime-shots.mjs            # đồng bộ hai máy + ảnh chụp 360px / 1100px
+```
+
+Các bài e2e chạy trang thật trên Chrome với `tests/harness/` thay Firebase bằng bản mô phỏng **áp Security Rules thật** (targaryen) theo từng danh tính.
+Harness **không thay thế** việc thử trên Firebase thật: 5 phép thử REST "không token" của tab Bảo mật chỉ chạy được khi có mạng tới Firebase.

@@ -82,3 +82,4 @@
 .mb-strip button.on { opacity: 1; box-shadow: 0 0 0 2px var(--gold-soft); transform: translateY(-2px); }
 .mb-empty { position: relative; z-index: 2; flex: 1; display: grid; place-content: center; text-align: center; padding: 40px; color: #c9ad86; }
 @media (prefers-reduced-motion: reduce) { .letter.lifting .lifter, .letter.lifting .letter-shadow { animation: none; } }
+.mb-item .env-tip { display: none; }
