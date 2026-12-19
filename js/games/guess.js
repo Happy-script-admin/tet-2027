@@ -1,6 +1,7 @@
 // Đuổi hình bắt chữ – 8 câu lấy theo seed từ ngân hàng câu đố, 25 giây mỗi câu.
 // Đáp án KHÔNG nằm trong mã nguồn: chỉ có băm SHA-256 (xem scripts/build-puzzles.mjs).
 import { h, rng, shuffle, normalizeVN, clamp } from '../util.js';
+import { clampLuck } from '../luck.js';
 import { PUZZLES } from '../../data/puzzles.js';
 
 export const SALT = 'hlx-guess-v1:';
@@ -22,7 +23,20 @@ export async function isCorrect(puzzle, text) {
   return hs.some((x) => x === puzzle.answerHash || puzzle.altHashes.includes(x));
 }
 export const pointsFor = (remainMs, usedHint) => 30 + Math.ceil((20 * clamp(remainMs, 0, Q_MS)) / Q_MS) - (usedHint ? HINT_COST : 0);
-export const pick = (seed, bank = PUZZLES) => shuffle(bank, rng(seed + ':guess')).slice(0, COUNT);
+export function pick(seed, bank = PUZZLES, luck = 0) {
+  const l = clampLuck(luck);
+  if (!l) return shuffle(bank, rng(seed + ':guess')).slice(0, COUNT);
+  const r = rng(seed + ':guess');
+  const pool = [...bank]; const selected = [];
+  while (selected.length < COUNT && pool.length) {
+    const weights = pool.map((p) => Math.exp((-l / 100) * 2.75 * ((Number(p.difficulty) || 3) - 3)));
+    const total = weights.reduce((sum, w) => sum + w, 0);
+    let roll = r() * total; let chosen = weights.length - 1;
+    for (let i = 0; i < weights.length; i++) { roll -= weights[i]; if (roll <= 0) { chosen = i; break; } }
+    selected.push(pool.splice(chosen, 1)[0]);
+  }
+  return selected;
+}
 
 export default {
   id: 'guess',
@@ -35,7 +49,7 @@ export default {
   scoring: ['Đúng: 30 + 20 × (giây còn lại / 25) điểm, làm tròn lên (tối đa 50 mỗi câu).', 'Dùng gợi ý: trừ 10 điểm của câu đó. Tối đa cả lượt 400 điểm.'],
   create(ctx) {
     const { root } = ctx;
-    const qs = pick(ctx.seed);
+    const qs = pick(ctx.seed, PUZZLES, ctx.luck);
     let i = -1; let score = 0; let right = 0; let hints = 0; let over = false; let qStart = 0; let usedHint = false; let busy = false; let raf = 0; let cur = null;
     const timers = new Set();
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
