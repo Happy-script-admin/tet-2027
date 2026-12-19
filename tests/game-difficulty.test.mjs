@@ -5,25 +5,26 @@ import envelope, { deal, VALUES, BOMB_COUNT, BOOM, MAX_PICKS, MAX_SCORE as ENVEL
 import hunt, { COUNT as HUNT_COUNT, MAX_SCORE as HUNT_MAX, DURATION, ASPECT, place, scoreOf as huntScore } from '../js/games/hunt.js';
 import catchGame, { bag, KINDS, WAVE_COUNTS, FALL_SPEEDUP, fallDuration } from '../js/games/catch.js';
 
-test('Bóc phong bao: 13 thẻ gồm 11 bao lộc và đúng 2 pháo', () => {
+test('Bóc phong bao: 16 thẻ gồm 14 bao lộc và đúng 2 pháo', () => {
   assert.equal(BOMB_COUNT, 2);
-  assert.equal(MAX_PICKS, 13);
+  assert.equal(MAX_PICKS, 16);
   for (const seed of ['t1', 'alpha', 'beta', 'difficulty-check']) {
     const layout = deal(seed);
-    assert.equal(layout.length, 13);
+    assert.equal(layout.length, 16);
     assert.equal(layout.filter((value) => value === BOOM).length, 2);
+    assert.equal(layout.filter((value) => value !== BOOM).length, 14);
     assert.deepEqual([...layout.filter((value) => value !== BOOM)].sort((a, b) => a - b), [...VALUES].sort((a, b) => a - b));
   }
-  assert.equal(ENVELOPE_MAX, 480);
-  assert.equal(envelope.maxScore, 480);
-  assert.equal(DEFAULTS.games.envelope.maxScore, 480);
+  assert.equal(ENVELOPE_MAX, 570);
+  assert.equal(envelope.maxScore, 570);
+  assert.equal(DEFAULTS.games.envelope.maxScore, 570);
 });
 
-test('Bóc phong bao: mở đủ 11 bao không trúng pháo nhận trọn 480 điểm', () => {
+test('Bóc phong bao: mở đủ 14 bao không trúng pháo nhận trọn 570 điểm', () => {
   const layout = deal('full-safe-run');
   const safePicks = layout.map((value, index) => value === BOOM ? -1 : index).filter((index) => index >= 0);
   const result = settle(layout, safePicks);
-  assert.deepEqual(result, { pot: 480, opened: 11, boom: false });
+  assert.deepEqual(result, { pot: 570, opened: 14, boom: false });
 });
 
 test('Bóc phong bao: trúng pháo vẫn giảm một nửa lộc và kết thúc', () => {
