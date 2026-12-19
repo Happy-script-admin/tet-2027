@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULTS } from '../js/config.js';
 import envelope, { deal, VALUES, BOMB_COUNT, BOOM, MAX_PICKS, MAX_SCORE as ENVELOPE_MAX, settle } from '../js/games/envelope.js';
+import memory, { applyPairLuck } from '../js/games/memory.js';
+import guess, { pick as pickPuzzles } from '../js/games/guess.js';
+import { tapRadius } from '../js/games/hunt.js';
 import hunt, { COUNT as HUNT_COUNT, MAX_SCORE as HUNT_MAX, DURATION, ASPECT, place, scoreOf as huntScore } from '../js/games/hunt.js';
-import catchGame, { bag, KINDS, WAVE_COUNTS, FALL_SPEEDUP, fallDuration } from '../js/games/catch.js';
+import catchGame, { bag, KINDS, WAVE_COUNTS, FALL_SPEEDUP, fallDuration, waveCounts } from '../js/games/catch.js';
 
 test('Bóc phong bao: 16 thẻ gồm 14 bao lộc và đúng 2 pháo', () => {
   assert.equal(BOMB_COUNT, 2);
@@ -69,6 +72,62 @@ test('Hứng lộc: pháo tăng đều theo 4 chặng, tổng số vật phẩm 
   assert.ok(crackersByWave.every((n, i) => i === 0 || n > crackersByWave[i - 1]));
   assert.equal(offset, 75);
   assert.equal(catchGame.maxScore, DEFAULTS.games.catch.maxScore);
+});
+
+test('Lucky Hứng lộc: +100% không có pháo, -100% toàn pháo, giữ nguyên 75 vật phẩm', () => {
+  const lucky = waveCounts(100);
+  const unlucky = waveCounts(-100);
+  assert.ok(lucky.every((wave) => wave.cracker === 0));
+  assert.ok(unlucky.every((wave) => wave.cracker === Object.values(wave).reduce((sum, n) => sum + n, 0)));
+  assert.equal(bag('all-lucky', 100).length, 75);
+  assert.ok(bag('all-lucky', 100).every((item) => item.kind !== 'cracker'));
+  assert.ok(bag('all-unlucky', -100).every((item) => item.kind === 'cracker'));
+});
+
+
+test('Lucky Bóc phong bao: +100% gần như luôn an toàn, -100% gần như luôn gặp pháo đầu tiên', () => {
+  let safe = 0; let bombs = 0;
+  for (let i = 0; i < 200; i++) {
+    if (deal('lucky-safe-' + i, 100)[0] !== BOOM) safe++;
+    if (deal('lucky-bomb-' + i, -100)[0] === BOOM) bombs++;
+  }
+  assert.ok(safe >= 198, `+100% chỉ an toàn đầu tiên ${safe}/200 lần`);
+  assert.ok(bombs >= 198, `-100% chỉ trúng pháo đầu tiên ${bombs}/200 lần`);
+});
+
+test('Lucky Lật thẻ: điều chỉnh sau khi người chơi đã chọn thẻ thứ hai', () => {
+  const positive = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8];
+  const good = applyPairLuck(positive, 0, 2, Array.from({ length: 13 }, (_, i) => i + 3), 100, () => 0.5);
+  assert.equal(good.match, true);
+  assert.equal(positive[0], positive[2]);
+
+  const negative = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8];
+  const bad = applyPairLuck(negative, 0, 1, Array.from({ length: 14 }, (_, i) => i + 2), -100, () => 0.5);
+  assert.equal(bad.match, false);
+  assert.notEqual(negative[0], negative[1]);
+
+  const neutral = [1, 1, 2, 2];
+  const unchanged = applyPairLuck(neutral, 0, 2, [1, 3], 0, () => 0.5);
+  assert.equal(unchanged.match, false);
+  assert.deepEqual(neutral, [1, 1, 2, 2]);
+  assert.equal(memory.maxScore, DEFAULTS.games.memory.maxScore);
+});
+
+test('Lucky Đuổi hình bắt chữ: +100% ưu tiên câu dễ, -100% ưu tiên câu khó', () => {
+  let easyTotal = 0; let hardTotal = 0; let easyCount = 0; let hardCount = 0;
+  for (let i = 0; i < 40; i++) {
+    for (const p of pickPuzzles('lucky-easy-' + i, undefined, 100)) { easyTotal += p.difficulty; easyCount++; }
+    for (const p of pickPuzzles('lucky-hard-' + i, undefined, -100)) { hardTotal += p.difficulty; hardCount++; }
+  }
+  assert.ok(easyTotal / easyCount < hardTotal / hardCount);
+  assert.equal(guess.maxScore, DEFAULTS.games.guess.maxScore);
+});
+
+test('Lucky Tìm lộc ẩn: tăng/giảm bán kính chạm và vẫn giữ điểm gốc', () => {
+  const base = 40;
+  assert.equal(tapRadius(base, 0), base);
+  assert.ok(tapRadius(base, 100) > base);
+  assert.ok(tapRadius(base, -100) < base);
 });
 
 test('Hứng lộc: tốc độ rơi tăng nhẹ và bị giới hạn ở mức 10%', () => {
