@@ -136,7 +136,8 @@ p { margin: 0 0 .8em; }
 
 /* Con dấu */
 .seal { display: inline-grid; place-items: center; width: 44px; height: 44px; background: var(--son); color: #fbe9c8; font: 900 italic 22px/1 var(--f-display); border-radius: 6px; transform: rotate(-4deg); box-shadow: 0 0 0 2px var(--son) inset, 0 0 0 3.5px #fbe9c8 inset, 0 0 0 4.5px var(--son) inset; }
-.avatar { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: #fff; font: 700 13px/1 var(--f-body); background: hsl(var(--h, 10) 38% 36%); }
+.avatar { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; overflow: hidden; border-radius: 12px; color: #fff; font: 700 13px/1 var(--f-body); background: hsl(var(--h, 10) 38% 36%); }
+.avatar img { width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: inherit; }
 
 /* ───────── Thanh điều hướng dưới ───────── */
 .tabbar {
