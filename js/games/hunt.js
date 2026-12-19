@@ -1,5 +1,6 @@
 // Tìm lộc ẩn – 12 phong bao nhỏ giấu trong khung cảnh phố Tết. 75 giây, tìm càng sớm càng nhiều điểm.
 import { h, rng, clamp } from '../util.js';
+import { clampLuck } from '../luck.js';
 
 export const DURATION = 75000;
 export const COUNT = 12;
@@ -8,6 +9,7 @@ export const ASPECT = 1.25;            // cao / rộng của ảnh nền (4:5)
 export const WRONG = 5;
 export const RADAR_COST = 10;
 export const COOLDOWN = 250;
+export const tapRadius = (base, luck = 0) => base * clamp(1 + (clampLuck(luck) / 100) * 0.75, 0.2, 1.75);
 
 /** Vị trí 12 phong bao theo seed, toạ độ chuẩn hoá (x: 0..1 theo bề rộng, y: 0..1 theo bề cao). Cách nhau tối thiểu, tránh mép. */
 export function place(seed) {
@@ -142,7 +144,7 @@ export default {
       const r = stage.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width; const y = (e.clientY - r.top) / r.height;
       if (x < 0 || x > 1 || y < 0 || y > 1) return;
       last = { x, y };
-      const rad = Math.max(24, r.width * 0.075); let hit = -1; let best = Infinity;
+      const rad = tapRadius(Math.max(24, r.width * 0.075), ctx.luck); let hit = -1; let best = Infinity;
       spots.forEach((p, i) => { if (got.has(i)) return; const d = Math.hypot((p.x - x) * r.width, (p.y - y) * r.height); if (d <= rad && d < best) { best = d; hit = i; } });
       const now = performance.now();
       if (hit >= 0) {
@@ -163,7 +165,7 @@ export default {
       pool.sort((a, b) => Math.hypot(a.p.x - last.x, (a.p.y - last.y) * ASPECT) - Math.hypot(b.p.x - last.x, (b.p.y - last.y) * ASPECT));
       const { p, i } = pool[0]; radared.add(i); radar++; showScore();
       stage.querySelector('.g-hunt-ring')?.remove();
-      const d = 0.25; const ring = h('i.g-hunt-ring', { style: { left: (p.x + p.ox) * 100 + '%', top: (p.y + p.oy) * 100 + '%', width: d * 100 + '%' } });
+      const d = 0.25 * clamp(1 + (clampLuck(ctx.luck) / 100) * 0.4, 0.5, 1.5); const ring = h('i.g-hunt-ring', { style: { left: (p.x + p.ox) * 100 + '%', top: (p.y + p.oy) * 100 + '%', width: d * 100 + '%' } });
       stage.append(ring); later(() => ring.remove(), 4500); ctx.vibrate(10);
       if (radar >= COUNT) radarBtn.disabled = true;
     }
