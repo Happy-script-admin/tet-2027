@@ -14,7 +14,7 @@ const PAGES = {
   home: { load: () => import('./pages/home.js'), tab: 'home', noPad: true },
   mailbox: { load: () => import('./pages/mailbox.js'), tab: 'mailbox', noPad: true },
   games: { load: () => import('./pages/games.js'), tab: 'games' },
-  game: { load: () => import('./pages/game.js'), bare: true },
+  game: { load: () => import('./pages/game.js?v=20261219-16cards'), bare: true },
   rank: { load: () => import('./pages/rank.js'), tab: 'rank' },
   settings: { load: () => import('./pages/settings.js'), tab: 'settings' },
   rules: { load: () => import('./pages/rules.js'), bare: true },
