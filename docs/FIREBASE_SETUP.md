@@ -107,6 +107,14 @@ Realtime Database → tab **Rules** → xóa hết nội dung cũ → dán **to�
         }
       }
     },
+    "luck": {
+      ".read": "(auth != null && root.child('admins').child(auth.uid).val() === true)",
+      ".write": "(auth != null && root.child('admins').child(auth.uid).val() === true)",
+      "$mid": {
+        ".read": "(auth != null && root.child('authMap').child(auth.uid).val() === $mid) && (auth != null && root.child('authMap').child(auth.uid).exists() && root.child('members').child(root.child('authMap').child(auth.uid).val()).child('disabled').val() !== true)",
+        ".validate": "newData.isNumber() && newData.val() >= -100 && newData.val() <= 100 && newData.val() % 1 === 0"
+      }
+    },
     "config": {
       ".read": "(auth != null && root.child('authMap').child(auth.uid).exists() && root.child('members').child(root.child('authMap').child(auth.uid).val()).child('disabled').val() !== true) || (auth != null && root.child('admins').child(auth.uid).val() === true)",
       ".write": "(auth != null && root.child('admins').child(auth.uid).val() === true)",
