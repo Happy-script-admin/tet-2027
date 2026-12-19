@@ -48,8 +48,8 @@ export const ASSETS = {
   guess_17: { path: '', group: 'Đuổi hình bắt chữ', label: 'Câu đố 17 (ảnh tùy chọn)', hint: '4:3' },
   guess_18: { path: '', group: 'Đuổi hình bắt chữ', label: 'Câu đố 18 (ảnh tùy chọn)', hint: '4:3' },
   // Tìm lộc ẩn
-  hunt_bg:   { path: 'assets/img/game/hunt-bg.svg',   group: 'Tìm lộc ẩn', label: 'Khung cảnh phố Tết (nền để tìm)', hint: '4:5, nên nhiều chi tiết, ví dụ 1200×1500' },
-  hunt_item: { path: 'assets/img/game/hunt-item.svg', group: 'Tìm lộc ẩn', label: 'Phong bao nhỏ cần tìm', hint: 'Vuông trong suốt' },
+  hunt_bg:   { path: 'assets/img/game/hunt-bg.png',   group: 'Tìm lộc ẩn', label: 'Khung cảnh phố Tết (nền để tìm)', hint: '4:5, nên nhiều chi tiết, ví dụ 1200×1500' },
+  hunt_item: { path: 'assets/img/game/hunt-item.png', group: 'Tìm lộc ẩn', label: 'Phong bao nhỏ cần tìm', hint: 'Vuông trong suốt' },
 };
 
 /** Đường dẫn ảnh của khóa tài nguyên ('' nếu không có ảnh mặc định). */
