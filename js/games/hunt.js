@@ -1,19 +1,20 @@
-// Tìm lộc ẩn – 8 phong bao nhỏ giấu trong khung cảnh phố Tết. 75 giây, tìm càng sớm càng nhiều điểm.
+// Tìm lộc ẩn – 12 phong bao nhỏ giấu trong khung cảnh phố Tết. 75 giây, tìm càng sớm càng nhiều điểm.
 import { h, rng, clamp } from '../util.js';
 
 export const DURATION = 75000;
-export const COUNT = 8;
+export const COUNT = 12;
+export const MAX_SCORE = COUNT * 50;
 export const ASPECT = 1.25;            // cao / rộng của ảnh nền (4:5)
 export const WRONG = 5;
 export const RADAR_COST = 10;
 export const COOLDOWN = 250;
 
-/** Vị trí 8 phong bao theo seed, toạ độ chuẩn hoá (x: 0..1 theo bề rộng, y: 0..1 theo bề cao). Cách nhau tối thiểu, tránh mép. */
+/** Vị trí 12 phong bao theo seed, toạ độ chuẩn hoá (x: 0..1 theo bề rộng, y: 0..1 theo bề cao). Cách nhau tối thiểu, tránh mép. */
 export function place(seed) {
   const r = rng(seed + ':hunt'); const pts = []; let guard = 0;
   while (pts.length < COUNT && guard++ < 5000) {
     const x = 0.08 + r() * 0.84; const y = 0.11 + r() * 0.8; const rot = Math.round((r() - 0.5) * 50);
-    const gap = guard > 3000 ? 0.12 : 0.21;
+    const gap = guard > 3000 ? 0.09 : 0.16;
     if (pts.every((p) => Math.hypot((p.x - x), (p.y - y) * ASPECT) >= gap)) pts.push({ x, y, rot, ox: (r() - 0.5) * 0.13, oy: (r() - 0.5) * 0.1 });
   }
   return pts;
@@ -23,13 +24,13 @@ export const scoreOf = ({ found, wrong, radar }) => Math.max(0, found.reduce((s,
 
 export default {
   id: 'hunt',
-  maxScore: 400,
+  maxScore: MAX_SCORE,
   rules: [
-    'Trong khung cảnh phố Tết có 8 phong bao lì xì bé xíu đang trốn. Chạm vào chỗ bạn thấy để nhặt.',
+    'Trong khung cảnh phố Tết có 12 phong bao lì xì bé xíu đang trốn. Chạm vào chỗ bạn thấy để nhặt.',
     'Bạn có 75 giây. Chạm nhầm sẽ bị trừ 5 điểm (các cú chạm liên tiếp trong chớp mắt được bỏ qua).',
     'Bí quá, bấm “Ra-đa” (−10 điểm) để khoanh vùng một phong bao gần chỗ bạn vừa chạm nhất; mỗi phong bao chỉ có một lần ra-đa.',
   ],
-  scoring: ['Tìm thấy: 35 + 15 × (giây còn lại / 75) điểm, làm tròn lên (tối đa 50 mỗi phong bao).', 'Chạm nhầm −5, ra-đa −10. Điểm cuối không thấp hơn 0. Tối đa 400.'],
+  scoring: ['Tìm thấy: 35 + 15 × (giây còn lại / 75) điểm, làm tròn lên (tối đa 50 mỗi phong bao).', 'Chạm nhầm −5, ra-đa −10. Điểm cuối không thấp hơn 0. Tối đa 600 điểm cho 12 phong bao.'],
   create(ctx) {
     const { root } = ctx;
     const spots = place(ctx.seed);
