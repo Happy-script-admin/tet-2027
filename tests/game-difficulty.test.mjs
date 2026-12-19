@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULTS } from '../js/config.js';
 import envelope, { deal, VALUES, BOMB_COUNT, BOOM, MAX_PICKS, MAX_SCORE as ENVELOPE_MAX, settle } from '../js/games/envelope.js';
-import memory, { applyPairLuck } from '../js/games/memory.js';
+import memory, { assignCard } from '../js/games/memory.js';
 import guess, { pick as pickPuzzles } from '../js/games/guess.js';
 import hunt, { COUNT as HUNT_COUNT, MAX_SCORE as HUNT_MAX, DURATION, ASPECT, place, scoreOf as huntScore, tapRadius } from '../js/games/hunt.js';
 import catchGame, { bag, KINDS, WAVE_COUNTS, FALL_SPEEDUP, fallDuration, waveCounts } from '../js/games/catch.js';
@@ -96,21 +96,38 @@ test('Lucky Bóc phong bao: +100% an toàn trong 14 lượt mở đầu; -100% �
   assert.ok(unluckyRuns >= 198, `-100% gặp pháo trong 2 lượt đầu chỉ đạt ${unluckyRuns}/200 lần`);
 });
 
-test('Lucky Lật thẻ: điều chỉnh sau khi người chơi đã chọn thẻ thứ hai', () => {
-  const positive = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8];
-  const good = applyPairLuck(positive, 0, 2, [1, ...Array.from({ length: 13 }, (_, i) => i + 3)], 100, () => 0.5);
-  assert.equal(good.match, true);
-  assert.equal(positive[0], positive[2]);
+test('Lucky Lật thẻ: gán hình lúc lật đầu tiên và không bao giờ đổi hình đã biết', () => {
+  const positive = Array(4).fill(null);
+  const positiveRemaining = { 1: 2, 2: 2 };
+  const firstGood = assignCard(positive, positiveRemaining, 0, null, 0, () => 0);
+  const secondGood = assignCard(positive, positiveRemaining, 2, positive[0], 100, () => 0.5);
+  assert.equal(firstGood.assigned, true);
+  assert.equal(secondGood.assigned, true);
+  assert.equal(secondGood.value, positive[0], '+100% phải ghép cặp khi còn bản sao phù hợp');
 
-  const negative = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8];
-  const bad = applyPairLuck(negative, 0, 1, Array.from({ length: 14 }, (_, i) => i + 2), -100, () => 0.5);
-  assert.equal(bad.match, false);
-  assert.notEqual(negative[0], negative[1]);
+  const negative = Array(4).fill(null);
+  const negativeRemaining = { 1: 2, 2: 2 };
+  assignCard(negative, negativeRemaining, 0, null, 0, () => 0);
+  const secondBad = assignCard(negative, negativeRemaining, 1, negative[0], -100, () => 0.5);
+  assert.notEqual(secondBad.value, negative[0], '-100% phải chọn hình khác khi còn lựa chọn');
+  const lockedValue = negative[1];
+  const lockedLayout = [...negative];
+  const lockedRemaining = { ...negativeRemaining };
+  const reopened = assignCard(negative, negativeRemaining, 1, negative[0], 100, () => 0);
+  assert.deepEqual(reopened, { value: lockedValue, assigned: false });
+  assert.deepEqual(negative, lockedLayout, 'lật lại thẻ cũ không được đổi ảnh');
+  assert.deepEqual(negativeRemaining, lockedRemaining, 'lật lại thẻ cũ không được trừ bộ bài lần nữa');
 
-  const neutral = [1, 1, 2, 2];
-  const unchanged = applyPairLuck(neutral, 0, 2, [1, 3], 0, () => 0.5);
-  assert.equal(unchanged.match, false);
-  assert.deepEqual(neutral, [1, 1, 2, 2]);
+  const fullLayout = Array(16).fill(null);
+  const fullRemaining = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [i + 1, 2]));
+  for (let i = 0; i < fullLayout.length; i++) assignCard(fullLayout, fullRemaining, i, null, 0, () => 0);
+  assert.deepEqual(Object.values(fullRemaining), Array(8).fill(0));
+  for (let value = 1; value <= 8; value++) assert.equal(fullLayout.filter((item) => item === value).length, 2);
+
+  const forced = [1, null];
+  const forcedRemaining = { 1: 1, 2: 0 };
+  assert.equal(assignCard(forced, forcedRemaining, 1, 1, -100, () => 0).value, 1,
+    'nếu không còn hình khác thì không thể ép kết quả sai mà phá cấu trúc 8 cặp');
   assert.equal(memory.maxScore, DEFAULTS.games.memory.maxScore);
 });
 
