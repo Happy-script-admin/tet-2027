@@ -29,7 +29,7 @@ export const ASSETS = {
   catch_banh:    { path: 'assets/img/game/catch-banh.svg',    group: 'Hứng lộc', label: 'Bánh chưng (+10)', hint: 'Trong suốt' },
   catch_cracker: { path: 'assets/img/game/catch-cracker.svg', group: 'Hứng lộc', label: 'Pháo (−10)', hint: 'Trong suốt' },
   // Đuổi hình bắt chữ: guess_1..guess_8 (không có mặc định – trò chơi tự dùng biểu tượng; đặt `path` để dùng ảnh của bạn)
-  guess_1: { path: '', group: 'Đuổi hình bắt chữ', label: 'Câu đố 1 (ảnh tùy chọn)', hint: '4:3' },
+  guess_1: { path: 'assets/img/game/guess-1.png', group: 'Đuổi hình bắt chữ', label: 'Câu đố 1 (ảnh tùy chọn)', hint: '4:3' },
   guess_2: { path: '', group: 'Đuổi hình bắt chữ', label: 'Câu đố 2 (ảnh tùy chọn)', hint: '4:3' },
   guess_3: { path: '', group: 'Đuổi hình bắt chữ', label: 'Câu đố 3 (ảnh tùy chọn)', hint: '4:3' },
   guess_4: { path: '', group: 'Đuổi hình bắt chữ', label: 'Câu đố 4 (ảnh tùy chọn)', hint: '4:3' },
