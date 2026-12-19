@@ -1,14 +1,16 @@
 // Bóc phong bao – may rủi có quyết định: dừng đúng lúc để giữ lộc, hay tham mở thêm?
-// 12 phong bao: 11 có điểm {20,20,30,30,40,40,50,50,60,60,80} + 1 quả pháo. Mở tối đa 5.
-// Trúng pháo: mất nửa số đã gom (làm tròn xuống) và dừng. Điểm = số gom được lúc dừng.
+// 13 thẻ: 11 bao có điểm + 2 quả pháo ẩn. Có thể mở hết 11 bao an toàn để lấy trọn 480 điểm.
+// Trúng pháo: mất nửa số đã gom (làm tròn xuống) và dừng. Người chơi có thể giữ lộc bất cứ lúc nào.
 import { h, rng, shuffle, clamp } from '../util.js';
 
 export const VALUES = [20, 20, 30, 30, 40, 40, 50, 50, 60, 60, 80];
-export const MAX_PICKS = 5;
+export const BOMB_COUNT = 2;
 export const BOOM = 0;
+export const MAX_PICKS = VALUES.length + BOMB_COUNT;
+export const MAX_SCORE = VALUES.reduce((sum, value) => sum + value, 0);
 
-/** Bố cục phong bao theo seed: mảng 12 phần tử, 0 = pháo. */
-export const deal = (seed) => shuffle([...VALUES, BOOM], rng(seed + ':env'));
+/** Bố cục theo seed: 11 bao có lộc và 2 quả pháo, xáo trộn thành 13 thẻ. */
+export const deal = (seed) => shuffle([...VALUES, ...Array(BOMB_COUNT).fill(BOOM)], rng(seed + ':env'));
 /** Tính điểm từ chuỗi ô đã mở theo thứ tự và việc có dừng chủ động hay không (hàm thuần, dùng cho kiểm thử). */
 export function settle(layout, picks) {
   let pot = 0; let n = 0; let boom = false;
@@ -23,14 +25,14 @@ export function settle(layout, picks) {
 
 export default {
   id: 'envelope',
-  maxScore: 300,
+  maxScore: MAX_SCORE,
   rules: [
-    'Có 12 phong bao úp: 11 phong bao có điểm lộc, 1 phong bao là quả pháo.',
-    'Chạm để mở từng phong bao, tối đa 5 cái. Điểm mở được sẽ cộng vào “lộc đã gom”.',
-    'Sau mỗi lần mở, bạn chọn “Giữ lộc” để chốt điểm, hoặc mở tiếp.',
-    'Trúng quả pháo: mất một nửa lộc đã gom (làm tròn xuống) và kết thúc ngay.',
+    'Có 13 thẻ úp: 11 bao lì xì có điểm lộc và 2 quả pháo được giấu ngẫu nhiên.',
+    'Chạm để mở thẻ. Sau mỗi bao có lộc, bạn có thể chọn “Giữ lộc” hoặc mạo hiểm mở tiếp.',
+    'Nếu mở được cả 11 bao lì xì mà không trúng pháo, bạn nhận trọn 480 điểm; hai quả pháo còn lại sẽ được lật ra khi kết thúc.',
+    'Trúng một quả pháo: mất một nửa lộc đã gom (làm tròn xuống) và kết thúc ngay.',
   ],
-  scoring: ['Điểm = lộc đã gom khi bạn giữ lộc / mở đủ 5 / trúng pháo.', 'Điểm lộc các phong bao: 20, 20, 30, 30, 40, 40, 50, 50, 60, 60, 80. Tối đa 300.'],
+  scoring: ['Điểm = lộc đã gom khi bạn giữ lộc / mở đủ 11 bao an toàn / trúng pháo.', 'Giá trị 11 bao: 20, 20, 30, 30, 40, 40, 50, 50, 60, 60, 80. Tối đa 480.'],
   create(ctx) {
     const { root, cfg } = ctx;
     const layout = deal(ctx.seed);
@@ -41,7 +43,7 @@ export default {
     if (ctx.reduceMotion) root.classList.add('rm');
 
     const potEl = h('b', '0');
-    const pips = Array.from({ length: MAX_PICKS }, () => h('i.g-pip'));
+    const openedEl = h('b', `0/${MAX_PICKS}`);
     const msg = h('p.g-envelope-msg', 'Chạm một phong bao để mở.');
     const keep = h('button.btn.gold', { type: 'button', disabled: true, onclick: () => stop('keep') }, 'Giữ lộc');
     const grid = h('div.g-envelope-grid');
@@ -57,14 +59,15 @@ export default {
       return cell;
     });
     root.append(h('div.g-game.g-envelope',
-      h('div.g-hud', h('div.g-chip.big', h('span.g-chip-l', 'Lộc đã gom'), potEl), h('div.g-chip', h('span.g-chip-l', 'Đã mở'), h('div.g-pips', pips))),
+      h('div.g-hud', h('div.g-chip.big', h('span.g-chip-l', 'Lộc đã gom'), potEl), h('div.g-chip', h('span.g-chip-l', 'Đã mở'), openedEl)),
       stage,
       h('div.g-envelope-panel', msg, h('div.g-envelope-actions', keep))));
 
     const label = (v) => (v === BOOM ? 'Pháo!' : String(v));
     function fit() {
       const W = root.clientWidth || 360; const H = stage.clientHeight || 420; const gap = 8;
-      const cw = Math.floor(Math.min((W - 32 - gap * 3) / 4, ((H - gap * 2) / 3) * 0.75));
+      const cols = 4; const rows = Math.ceil(layout.length / cols);
+      const cw = Math.floor(Math.min((W - 32 - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) * 0.75));
       grid.style.setProperty('--cw', clamp(cw, 52, 120) + 'px'); grid.style.setProperty('--gap', gap + 'px');
     }
     const onResize = () => fit();
@@ -73,7 +76,7 @@ export default {
     function open(i) {
       if (over || busy || picks.includes(i)) return;
       picks.push(i); const v = layout[i]; const cell = cells[i];
-      pips[picks.length - 1].classList.add('on');
+      openedEl.textContent = `${picks.length}/${MAX_PICKS}`;
       cell.querySelector('.g-envelope-amt').textContent = label(v);
       cell.classList.add('is-open'); cell.disabled = true;
       if (v === BOOM) {
@@ -85,19 +88,24 @@ export default {
         return;
       }
       ctx.vibrate(18); setPot(pot + v);
-      if (picks.length >= MAX_PICKS) { msg.textContent = `+${v}! Đã mở đủ ${MAX_PICKS} phong bao.`; keep.disabled = true; busy = true; later(() => stop('full'), 1200); return; }
+      const safeOpened = picks.reduce((count, pick) => count + (layout[pick] === BOOM ? 0 : 1), 0);
+      if (safeOpened >= VALUES.length) {
+        msg.textContent = `Tuyệt vời! Bạn đã mở đủ ${VALUES.length} bao lì xì mà không trúng pháo. Nhận trọn ${MAX_SCORE} điểm!`;
+        keep.disabled = true; busy = true; later(() => stop('full'), 1200); return;
+      }
       keep.disabled = false; keep.textContent = `Giữ lộc ${pot}`;
-      const left = layout.length - picks.length; const boomLeft = !picks.some((p) => layout[p] === BOOM);
-      msg.textContent = `+${v}! Còn ${left} phong bao${boomLeft ? ', trong đó có 1 quả pháo' : ''}. Giữ lộc hay mở tiếp?`;
+      const left = layout.length - picks.length;
+      const bombsLeft = BOMB_COUNT - picks.filter((pick) => layout[pick] === BOOM).length;
+      msg.textContent = `+${v}! Còn ${left} thẻ, gồm ${VALUES.length - safeOpened} bao có lộc và ${bombsLeft} quả pháo. Giữ lộc hay mở tiếp?`;
     }
     function stop(why) {
       if (over) return; over = true; busy = true; keep.disabled = true;
       grid.classList.add('locked');
       layout.forEach((v, i) => { if (picks.includes(i)) return; const c = cells[i]; c.disabled = true; c.querySelector('.g-envelope-amt').textContent = label(v); c.classList.add('ghost-reveal', v === BOOM ? 'ghost-crack' : 'ghost-open'); });
       if (why === 'keep') msg.textContent = `Giữ lộc ${pot} điểm. Chúc mừng!`;
-      else if (why === 'full') msg.textContent = `Mở đủ 5 phong bao: ${pot} điểm.`;
+      else if (why === 'full') msg.textContent = `Mở đủ ${VALUES.length} bao có lộc: ${pot} điểm.`;
       const s = settle(layout, picks);
-      const word = why === 'boom' ? 'trúng pháo' : why === 'keep' ? 'giữ lộc' : why === 'time' ? 'hết giờ' : 'mở đủ 5';
+      const word = why === 'boom' ? 'trúng pháo' : why === 'keep' ? 'giữ lộc' : why === 'time' ? 'hết giờ' : 'mở đủ bao có lộc';
       later(() => ctx.finish(s.pot, `${s.opened} phong bao · ${word}`), ctx.reduceMotion ? 300 : 1100);
     }
 
