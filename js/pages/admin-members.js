@@ -211,5 +211,5 @@ export default function membersTab({ S }) {
     stats, addCard, seg, listBox);
   const redraw = scheduler(draw, 150);
   draw();
-  return { el, update: (keys) => { if (keys.some((k) => ['members', 'presence', 'adminOnly', 'luck', 'wishes', 'attempts', 'config', 'session'].includes(k))) redraw(); }, destroy: () => redraw.cancel() };
+  return { el, update: (keys) => { if (keys.some((k) => ['members', 'presence', 'adminOnly', 'luck', 'memberLuck', 'wishes', 'attempts', 'config', 'session'].includes(k))) redraw(); }, destroy: () => redraw.cancel() };
 }
