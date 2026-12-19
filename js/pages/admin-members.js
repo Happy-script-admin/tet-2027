@@ -1,6 +1,6 @@
 // Tab "Thành viên": danh sách, thêm (một/hàng loạt), thẻ mã để chia sẻ/in, cấp lại mã, khóa/mở, đổi tên, xóa.
 import { h, store } from '../util.js';
-import { onStore, adminCreateMember, adminReissueCode, adminSetDisabled, adminRenameMember, adminDeleteMember } from '../db.js';
+import { onStore, adminCreateMember, adminReissueCode, adminSetDisabled, adminRenameMember, adminSetLuck, adminDeleteMember } from '../db.js';
 import { openSheet, confirmDialog, avatar, toast } from '../ui.js';
 import { computeLeaderboard } from '../scoring.js';
 import { act, copyText, errText, ago, head, empty, loading, chip, scheduler, typedConfirm } from './admin-lib.js';
@@ -145,11 +145,25 @@ export default function membersTab({ S }) {
     const status = h('div.adm-meta');
     const cardBox = h('div');
     const nameIn = h('input.input', { type: 'text', maxlength: 40, value: m0.name, 'aria-label': 'Tên mới' });
+    const luckIn = h('input.input', { type: 'number', min: -100, max: 100, step: 1, value: String(S.memberLuck?.[mid] ?? 0), inputmode: 'numeric', 'aria-label': 'Lucky phần trăm' });
+    const luckStatus = h('p.small.muted', '0% = xác suất gốc. Giá trị dương tăng may mắn, giá trị âm tăng độ khó.');
+    const saveLuck = h('button.btn.small.gold', { type: 'button', onclick: async (e) => {
+      const raw = luckIn.value.trim();
+      const value = Number(raw);
+      if (raw === '' || !Number.isInteger(value) || value < -100 || value > 100) {
+        toast('Lucky phải là số nguyên từ -100 đến 100%.', 'bad'); luckIn.focus(); return;
+      }
+      const r = await act(e.currentTarget, () => adminSetLuck(mid, value), `Đã lưu Lucky ${value}%`);
+      if (r.ok) {
+        luckStatus.textContent = value === 0 ? 'Đã đặt về xác suất gốc (0%).' : `Lucky hiện tại: ${value}%. Mức này áp dụng cho lượt chơi tiếp theo.`;
+        setTimeout(drawMeta, 250);
+      }
+    } }, 'Lưu Lucky');
     const lockBtn = h('button.btn.paper.small');
     const drawMeta = () => {
       const m = S.members[mid]; if (!m) { sh.close(); return; }
       title.textContent = m.name;
-      status.textContent = `${mid} · ${m.disabled ? 'đang bị khóa' : 'đang hoạt động'}`;
+      status.textContent = `${mid} · ${m.disabled ? 'đang bị khóa' : 'đang hoạt động'} · Lucky ${S.memberLuck?.[mid] ?? 0}%`;
       lockBtn.textContent = m.disabled ? 'Mở khóa' : 'Khóa tài khoản';
       cardBox.replaceChildren(code(mid) ? codeCard(m.name, code(mid)) : h('p.small.warn', 'Chưa có mã trong hệ thống cho người này. Hãy bấm “Cấp lại mã”.'));
     };
@@ -181,6 +195,10 @@ export default function membersTab({ S }) {
       h('div.row', avatar(m0.name, mid), h('div.grow', title, status)),
       cardBox,
       h('div.stack', { style: { '--gap': '8px' } }, h('span.eyebrow', 'Đổi tên'), h('div.row', { style: { alignItems: 'stretch' } }, h('div.grow', nameIn), saveName)),
+      h('div.stack', { style: { '--gap': '8px' } }, h('span.eyebrow', 'Lucky · tỷ lệ may mắn (%)'),
+        h('div.row', { style: { alignItems: 'stretch' } }, h('div.grow', luckIn), saveLuck),
+        luckStatus,
+        h('p.help', '−100%: rất xui · 0%: mặc định · +100%: rất may. Áp dụng cho lượt chơi mới của tài khoản.')),
       h('div.row', { style: { flexWrap: 'wrap' } }, reissue, lockBtn),
       h('div.adm-danger', h('span.eyebrow', 'Vùng nguy hiểm'), del),
       h('button.btn.paper.block', { onclick: () => sh.close() }, 'Đóng')));
@@ -193,5 +211,5 @@ export default function membersTab({ S }) {
     stats, addCard, seg, listBox);
   const redraw = scheduler(draw, 150);
   draw();
-  return { el, update: (keys) => { if (keys.some((k) => ['members', 'presence', 'adminOnly', 'wishes', 'attempts', 'config', 'session'].includes(k))) redraw(); }, destroy: () => redraw.cancel() };
+  return { el, update: (keys) => { if (keys.some((k) => ['members', 'presence', 'adminOnly', 'luck', 'wishes', 'attempts', 'config', 'session'].includes(k))) redraw(); }, destroy: () => redraw.cancel() };
 }
