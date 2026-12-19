@@ -1,20 +1,293 @@
 [
-  {"id":"p01","clue":"🌸🍑","imageKey":"guess_1","answers":["hoa đào","đào","cành đào","nhành đào","cây đào","cây hoa đào","hoa đào tết","đào tết"]},
-  {"id":"p02","clue":"🧨🌸","imageKey":"guess_2","answers":["pháo hoa","pháo bông","bắn pháo hoa","màn pháo hoa","pháo hoa ngày tết","pháo hoa tết","pháo hoa giao thừa"]},
-  {"id":"p03","clue":"🕛🎆","imageKey":"guess_3","answers":["giao thừa","đêm giao thừa","đón giao thừa","thời khắc giao thừa","khoảnh khắc giao thừa","đêm trừ tịch","trừ tịch","thời khắc chuyển giao năm mới"]},
-  {"id":"p04","clue":"🍽️5️⃣🍎","imageKey":"guess_4","answers":["mâm ngũ quả","ngũ quả","mâm 5 quả","mâm năm quả","mâm 5 loại quả","mâm năm loại quả","mâm trái cây ngày tết","mâm hoa quả ngày tết","mâm quả ngày tết","mâm trái cây ngũ quả"]},
-  {"id":"p05","clue":"🟡🌼🌳","imageKey":"guess_5","answers":["hoa mai","mai vàng","cây mai","cành mai","nhành mai","hoa mai vàng","mai tết","hoa mai ngày tết","mai"]},
-  {"id":"p06","clue":"💃🦁","imageKey":"guess_6","answers":["múa lân","múa lân sư rồng","múa sư tử","múa đầu lân","đội lân","đoàn lân","biểu diễn múa lân","lân sư rồng"]},
-  {"id":"p07","clue":"👚📏","imageKey":"guess_7","answers":["áo dài","bộ áo dài","trang phục áo dài","áo dài truyền thống","áo dài việt nam","áo dài tết"]},
-  {"id":"p08","clue":"🏡🚌","imageKey":"guess_8","answers":["về quê","về nhà","về quê ăn tết","về nhà ăn tết","về quê đón tết","về nhà đón tết","trở về quê","đường về quê","hành trình về quê","hồi hương","về quê sum họp"]},
-  {"id":"p09","clue":"📅🐐","imageKey":"guess_9","answers":["năm mùi","năm dê","năm con dê","năm đinh mùi","đinh mùi","đinh mùi 2027","năm dê 2027","tuổi mùi","tết đinh mùi","tết 2027","con dê"]},
-  {"id":"p10","clue":"🍉","imageKey":"guess_10","answers":["dưa hấu","quả dưa hấu","trái dưa hấu","dưa hấu ngày tết","dưa hấu tết"]},
-  {"id":"p11","clue":"🟩🍰♨️","imageKey":"guess_11","answers":["bánh chưng","bánh tét","bánh chưng xanh","bánh tét lá chuối","bánh chưng ngày tết","bánh tét ngày tết","bánh chưng bánh tét"]},
-  {"id":"p12","clue":"🧧💸","imageKey":"guess_12","answers":["lì xì","lì xì tết","bao lì xì","phong bao lì xì","tiền lì xì","mừng tuổi","tiền mừng tuổi","lì xì đầu năm","nhận lì xì"]},
-  {"id":"p13","clue":"🏮","imageKey":"guess_13","answers":["đèn lồng","lồng đèn","đèn lồng tết","lồng đèn tết"]},
-  {"id":"p14","clue":"🌱🌸☀️","imageKey":"guess_14","answers":["mùa xuân","xuân","đầu xuân","ngày xuân","tiết xuân","xuân về","mùa xuân về","mùa xuân tới","không khí mùa xuân"]},
-  {"id":"p15","clue":"📜↔️📜","imageKey":"guess_15","answers":["câu đối","câu đối tết","câu đối đỏ","câu đối xuân","đôi câu đối","đối liễn","liễn tết"]},
-  {"id":"p16","clue":"🏠🧹","imageKey":"guess_16","answers":["dọn nhà","dọn dẹp","dọn dẹp nhà cửa","dọn nhà đón tết","dọn dẹp đón tết","lau nhà","quét nhà","vệ sinh nhà cửa","tổng vệ sinh","tổng vệ sinh nhà cửa","dọn dẹp cuối năm"]},
-  {"id":"p17","clue":"💨🌍","imageKey":"guess_17","answers":["xông đất","xông nhà","xông đất đầu năm","xông nhà đầu năm","tục xông đất","người xông đất","người đầu tiên đến nhà đầu năm","đạp đất","đạp đất đầu năm"]},
-  {"id":"p18","clue":"✋🌿","imageKey":"guess_18","answers":["hái lộc","hái lộc đầu xuân","hái lộc đầu năm","hái lộc ngày tết","hái lộc tết","xin lộc","lấy lộc đầu năm","hái lộc xuân"]}
+  {
+    "id": "p01",
+    "clue": "🌸🍑",
+    "imageKey": "guess_1",
+    "answers": [
+      "hoa đào",
+      "đào",
+      "cành đào",
+      "nhành đào",
+      "cây đào",
+      "cây hoa đào",
+      "hoa đào tết",
+      "đào tết"
+    ],
+    "difficulty": 1
+  },
+  {
+    "id": "p02",
+    "clue": "🧨🌸",
+    "imageKey": "guess_2",
+    "answers": [
+      "pháo hoa",
+      "pháo bông",
+      "bắn pháo hoa",
+      "màn pháo hoa",
+      "pháo hoa ngày tết",
+      "pháo hoa tết",
+      "pháo hoa giao thừa"
+    ],
+    "difficulty": 2
+  },
+  {
+    "id": "p03",
+    "clue": "🕛🎆",
+    "imageKey": "guess_3",
+    "answers": [
+      "giao thừa",
+      "đêm giao thừa",
+      "đón giao thừa",
+      "thời khắc giao thừa",
+      "khoảnh khắc giao thừa",
+      "đêm trừ tịch",
+      "trừ tịch",
+      "thời khắc chuyển giao năm mới"
+    ],
+    "difficulty": 1
+  },
+  {
+    "id": "p04",
+    "clue": "🍽️5️⃣🍎",
+    "imageKey": "guess_4",
+    "answers": [
+      "mâm ngũ quả",
+      "ngũ quả",
+      "mâm 5 quả",
+      "mâm năm quả",
+      "mâm 5 loại quả",
+      "mâm năm loại quả",
+      "mâm trái cây ngày tết",
+      "mâm hoa quả ngày tết",
+      "mâm quả ngày tết",
+      "mâm trái cây ngũ quả"
+    ],
+    "difficulty": 4
+  },
+  {
+    "id": "p05",
+    "clue": "🟡🌼🌳",
+    "imageKey": "guess_5",
+    "answers": [
+      "hoa mai",
+      "mai vàng",
+      "cây mai",
+      "cành mai",
+      "nhành mai",
+      "hoa mai vàng",
+      "mai tết",
+      "hoa mai ngày tết",
+      "mai"
+    ],
+    "difficulty": 1
+  },
+  {
+    "id": "p06",
+    "clue": "💃🦁",
+    "imageKey": "guess_6",
+    "answers": [
+      "múa lân",
+      "múa lân sư rồng",
+      "múa sư tử",
+      "múa đầu lân",
+      "đội lân",
+      "đoàn lân",
+      "biểu diễn múa lân",
+      "lân sư rồng"
+    ],
+    "difficulty": 2
+  },
+  {
+    "id": "p07",
+    "clue": "👚📏",
+    "imageKey": "guess_7",
+    "answers": [
+      "áo dài",
+      "bộ áo dài",
+      "trang phục áo dài",
+      "áo dài truyền thống",
+      "áo dài việt nam",
+      "áo dài tết"
+    ],
+    "difficulty": 1
+  },
+  {
+    "id": "p08",
+    "clue": "🏡🚌",
+    "imageKey": "guess_8",
+    "answers": [
+      "về quê",
+      "về nhà",
+      "về quê ăn tết",
+      "về nhà ăn tết",
+      "về quê đón tết",
+      "về nhà đón tết",
+      "trở về quê",
+      "đường về quê",
+      "hành trình về quê",
+      "hồi hương",
+      "về quê sum họp"
+    ],
+    "difficulty": 4
+  },
+  {
+    "id": "p09",
+    "clue": "📅🐐",
+    "imageKey": "guess_9",
+    "answers": [
+      "năm mùi",
+      "năm dê",
+      "năm con dê",
+      "năm đinh mùi",
+      "đinh mùi",
+      "đinh mùi 2027",
+      "năm dê 2027",
+      "tuổi mùi",
+      "tết đinh mùi",
+      "tết 2027",
+      "con dê"
+    ],
+    "difficulty": 5
+  },
+  {
+    "id": "p10",
+    "clue": "🍉",
+    "imageKey": "guess_10",
+    "answers": [
+      "dưa hấu",
+      "quả dưa hấu",
+      "trái dưa hấu",
+      "dưa hấu ngày tết",
+      "dưa hấu tết"
+    ],
+    "difficulty": 1
+  },
+  {
+    "id": "p11",
+    "clue": "🟩🍰♨️",
+    "imageKey": "guess_11",
+    "answers": [
+      "bánh chưng",
+      "bánh tét",
+      "bánh chưng xanh",
+      "bánh tét lá chuối",
+      "bánh chưng ngày tết",
+      "bánh tét ngày tết",
+      "bánh chưng bánh tét"
+    ],
+    "difficulty": 2
+  },
+  {
+    "id": "p12",
+    "clue": "🧧💸",
+    "imageKey": "guess_12",
+    "answers": [
+      "lì xì",
+      "lì xì tết",
+      "bao lì xì",
+      "phong bao lì xì",
+      "tiền lì xì",
+      "mừng tuổi",
+      "tiền mừng tuổi",
+      "lì xì đầu năm",
+      "nhận lì xì"
+    ],
+    "difficulty": 1
+  },
+  {
+    "id": "p13",
+    "clue": "🏮",
+    "imageKey": "guess_13",
+    "answers": [
+      "đèn lồng",
+      "lồng đèn",
+      "đèn lồng tết",
+      "lồng đèn tết"
+    ],
+    "difficulty": 1
+  },
+  {
+    "id": "p14",
+    "clue": "🌱🌸☀️",
+    "imageKey": "guess_14",
+    "answers": [
+      "mùa xuân",
+      "xuân",
+      "đầu xuân",
+      "ngày xuân",
+      "tiết xuân",
+      "xuân về",
+      "mùa xuân về",
+      "mùa xuân tới",
+      "không khí mùa xuân"
+    ],
+    "difficulty": 2
+  },
+  {
+    "id": "p15",
+    "clue": "📜↔️📜",
+    "imageKey": "guess_15",
+    "answers": [
+      "câu đối",
+      "câu đối tết",
+      "câu đối đỏ",
+      "câu đối xuân",
+      "đôi câu đối",
+      "đối liễn",
+      "liễn tết"
+    ],
+    "difficulty": 4
+  },
+  {
+    "id": "p16",
+    "clue": "🏠🧹",
+    "imageKey": "guess_16",
+    "answers": [
+      "dọn nhà",
+      "dọn dẹp",
+      "dọn dẹp nhà cửa",
+      "dọn nhà đón tết",
+      "dọn dẹp đón tết",
+      "lau nhà",
+      "quét nhà",
+      "vệ sinh nhà cửa",
+      "tổng vệ sinh",
+      "tổng vệ sinh nhà cửa",
+      "dọn dẹp cuối năm"
+    ],
+    "difficulty": 2
+  },
+  {
+    "id": "p17",
+    "clue": "💨🌍",
+    "imageKey": "guess_17",
+    "answers": [
+      "xông đất",
+      "xông nhà",
+      "xông đất đầu năm",
+      "xông nhà đầu năm",
+      "tục xông đất",
+      "người xông đất",
+      "người đầu tiên đến nhà đầu năm",
+      "đạp đất",
+      "đạp đất đầu năm"
+    ],
+    "difficulty": 5
+  },
+  {
+    "id": "p18",
+    "clue": "✋🌿",
+    "imageKey": "guess_18",
+    "answers": [
+      "hái lộc",
+      "hái lộc đầu xuân",
+      "hái lộc đầu năm",
+      "hái lộc ngày tết",
+      "hái lộc tết",
+      "xin lộc",
+      "lấy lộc đầu năm",
+      "hái lộc xuân"
+    ],
+    "difficulty": 2
+  }
 ]
