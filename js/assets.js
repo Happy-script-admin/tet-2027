@@ -1,6 +1,7 @@
 // Hệ thống tài nguyên hình ảnh THAY ĐƯỢC – toàn bộ ảnh giao diện/minigame nằm TRONG REPO (thư mục assets/img/),
 // không đi qua Firebase. Thay ảnh = chép ảnh của bạn đè lên đúng tên tệp (cùng đuôi, hoặc sửa `path` bên dưới) rồi commit.
 // Thêm tài nguyên mới: khai báo một dòng trong ASSETS rồi gọi asset('khóa').
+// Với ảnh được thay tại cùng đường dẫn, cập nhật `version` để trình duyệt bỏ cache ảnh cũ.
 export const ASSETS = {
   // Giao diện chung
   bg_home:         { path: 'assets/img/bg-home.svg',         group: 'Giao diện', label: 'Phong cảnh phía trước trang chủ (nhà, cây quất, cành đào)', hint: 'PNG/SVG nền trong suốt, rộng ~1600px, tỷ lệ 400:260; phần dưới chạm đáy' },
@@ -48,14 +49,20 @@ export const ASSETS = {
   guess_17: { path: '', group: 'Đuổi hình bắt chữ', label: 'Câu đố 17 (ảnh tùy chọn)', hint: '4:3' },
   guess_18: { path: '', group: 'Đuổi hình bắt chữ', label: 'Câu đố 18 (ảnh tùy chọn)', hint: '4:3' },
   // Tìm lộc ẩn
-  hunt_bg:   { path: 'assets/img/game/hunt-bg.png',   group: 'Tìm lộc ẩn', label: 'Khung cảnh phố Tết (nền để tìm)', hint: '4:5, nên nhiều chi tiết, ví dụ 1200×1500' },
-  hunt_item: { path: 'assets/img/game/hunt-item.png', group: 'Tìm lộc ẩn', label: 'Phong bao nhỏ cần tìm', hint: 'Vuông trong suốt' },
+  hunt_bg:   { path: 'assets/img/game/hunt-bg.png', version: '51853ea7b4a19597817af4da4ac8d003bdea6da7', group: 'Tìm lộc ẩn', label: 'Khung cảnh phố Tết (nền để tìm)', hint: '4:5, nên nhiều chi tiết, ví dụ 1200×1500' },
+  hunt_item: { path: 'assets/img/game/hunt-item.png', version: '86e07451a3937ffa0fa1c849b18830fa57168f62', group: 'Tìm lộc ẩn', label: 'Phong bao nhỏ cần tìm', hint: 'Vuông trong suốt' },
 };
 
 /** Đường dẫn ảnh của khóa tài nguyên ('' nếu không có ảnh mặc định). */
 export const asset = (key) => ASSETS[key]?.path || '';
 export const hasAsset = (key) => !!asset(key);
 /** URL tuyệt đối (an toàn khi đặt trong biến CSS: url() trong custom property được tính theo file CSS, không theo trang). */
-export const assetUrl = (key) => { const p = asset(key); return p ? new URL(p, document.baseURI).href : ''; };
+export const assetUrl = (key) => {
+  const a = ASSETS[key];
+  if (!a?.path) return '';
+  const url = new URL(a.path, document.baseURI);
+  if (a.version) url.searchParams.set('v', a.version);
+  return url.href;
+};
 /** Gán ảnh nền cho phần tử qua biến CSS. */
 export function bindBg(el, key, prop = '--bg') { const u = assetUrl(key); el.style.setProperty(prop, u ? `url("${u}")` : 'none'); }
