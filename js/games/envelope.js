@@ -1,15 +1,15 @@
 // Bóc phong bao – may rủi có quyết định: dừng đúng lúc để giữ lộc, hay tham mở thêm?
-// 13 thẻ: 11 bao có điểm + 2 quả pháo ẩn. Có thể mở hết 11 bao an toàn để lấy trọn 480 điểm.
+// 16 thẻ: 14 bao có điểm + 2 quả pháo ẩn. Có thể mở hết 14 bao an toàn để lấy trọn 570 điểm.
 // Trúng pháo: mất nửa số đã gom (làm tròn xuống) và dừng. Người chơi có thể giữ lộc bất cứ lúc nào.
 import { h, rng, shuffle, clamp } from '../util.js';
 
-export const VALUES = [20, 20, 30, 30, 40, 40, 50, 50, 60, 60, 80];
+export const VALUES = [20, 20, 20, 30, 30, 30, 40, 40, 40, 50, 50, 60, 60, 80];
 export const BOMB_COUNT = 2;
 export const BOOM = 0;
 export const MAX_PICKS = VALUES.length + BOMB_COUNT;
 export const MAX_SCORE = VALUES.reduce((sum, value) => sum + value, 0);
 
-/** Bố cục theo seed: 11 bao có lộc và 2 quả pháo, xáo trộn thành 13 thẻ. */
+/** Bố cục theo seed: 14 bao có lộc và 2 quả pháo, xáo trộn thành 16 thẻ. */
 export const deal = (seed) => shuffle([...VALUES, ...Array(BOMB_COUNT).fill(BOOM)], rng(seed + ':env'));
 /** Tính điểm từ chuỗi ô đã mở theo thứ tự và việc có dừng chủ động hay không (hàm thuần, dùng cho kiểm thử). */
 export function settle(layout, picks) {
@@ -27,12 +27,12 @@ export default {
   id: 'envelope',
   maxScore: MAX_SCORE,
   rules: [
-    'Có 13 thẻ úp: 11 bao lì xì có điểm lộc và 2 quả pháo được giấu ngẫu nhiên.',
+    'Có 16 thẻ úp: 14 bao lì xì có điểm lộc và 2 quả pháo được giấu ngẫu nhiên.',
     'Chạm để mở thẻ. Sau mỗi bao có lộc, bạn có thể chọn “Giữ lộc” hoặc mạo hiểm mở tiếp.',
-    'Nếu mở được cả 11 bao lì xì mà không trúng pháo, bạn nhận trọn 480 điểm; hai quả pháo còn lại sẽ được lật ra khi kết thúc.',
+    'Nếu mở được cả 14 bao lì xì mà không trúng pháo, bạn nhận trọn 570 điểm; hai quả pháo còn lại sẽ được lật ra khi kết thúc.',
     'Trúng một quả pháo: mất một nửa lộc đã gom (làm tròn xuống) và kết thúc ngay.',
   ],
-  scoring: ['Điểm = lộc đã gom khi bạn giữ lộc / mở đủ 11 bao an toàn / trúng pháo.', 'Giá trị 11 bao: 20, 20, 30, 30, 40, 40, 50, 50, 60, 60, 80. Tối đa 480.'],
+  scoring: ['Điểm = lộc đã gom khi bạn giữ lộc / mở đủ 14 bao an toàn / trúng pháo.', 'Giá trị 14 bao: 20, 20, 20, 30, 30, 30, 40, 40, 40, 50, 50, 60, 60, 80. Tối đa 570.'],
   create(ctx) {
     const { root, cfg } = ctx;
     const layout = deal(ctx.seed);
