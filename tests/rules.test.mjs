@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const targaryen = require('targaryen');
 
-const rules = JSON.parse(readFileSync(new URL('../firebase/database.rules.json', import.meta.url), 'utf8'));
+const rules = JSON.parse(readFileSync(process.env.RULES_FILE || new URL('../firebase/database.rules.json', import.meta.url), 'utf8'));
 const NOW = 1_800_000_000_000; // mốc "bây giờ" của server trong test
 const H = 3600_000;
 
