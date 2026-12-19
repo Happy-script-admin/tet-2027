@@ -68,7 +68,7 @@ async function render() {
   let page;
   try {
     if (target.name === 'setup') page = (await import('./pages/setup.js')).default({ nav, S, DB, args: [] });
-    else if (target.name === '__loading') page = { el: h('div.page.bare.center', { style: { paddingTop: '30vh' } }, h('span.seal', 'L'), h('p.muted', { style: { marginTop: '16px' } }, 'Đang mở phong bao…')) };
+    else if (target.name === '__loading') page = { el: h('div.page.bare.center', { style: { paddingTop: '30vh' } }, h('span.seal', 'L'), h('p.muted', { style: { marginTop: '16px' } }, 'Đang mở phong bao', h('span.loading-dots', { 'aria-hidden': 'true' }, '...'))) };
     else if (target.name === '__blocked') page = blocked();
     else { const mod = await PAGES[target.name].load(); if (my !== rendering) return; page = mod.default({ nav, S, DB, args: target.args }); }
   } catch (e) {
