@@ -1,5 +1,6 @@
 // Lật thẻ – ghép 8 cặp biểu tượng Tết trong 120 giây. Nhanh tay, ít lượt lật thì điểm cao.
 import { h, rng, shuffle, clamp } from '../util.js';
+import { clampLuck, chanceWithLuck } from '../luck.js';
 
 export const LIMIT_S = 120;
 export const PAIRS = 8;
@@ -10,6 +11,22 @@ export function scoreOf({ pairs, moves, sec }) {
   return s;
 }
 export const deal = (seed) => shuffle(Array.from({ length: PAIRS * 2 }, (_, i) => (i >> 1) + 1), rng(seed + ':mem'));
+
+/** Chỉ can thiệp khi người chơi đã lật thẻ đầu và chọn thẻ thứ hai; giữ nguyên 8 cặp. */
+export function applyPairLuck(layout, first, second, available, luck, random) {
+  const l = clampLuck(luck);
+  const currentMatch = layout[first] === layout[second];
+  if (!l) return { match: currentMatch, swapped: -1 };
+  const base = 1 / Math.max(1, available.length + 1);
+  const wantMatch = random() < chanceWithLuck(base, l);
+  if (wantMatch === currentMatch) return { match: currentMatch, swapped: -1 };
+  const swapAt = available.find((index) => wantMatch
+    ? layout[index] === layout[first]
+    : layout[index] !== layout[first]);
+  if (swapAt === undefined) return { match: currentMatch, swapped: -1 };
+  [layout[second], layout[swapAt]] = [layout[swapAt], layout[second]];
+  return { match: layout[first] === layout[second], swapped: swapAt };
+}
 
 export default {
   id: 'memory',
@@ -22,7 +39,9 @@ export default {
   scoring: ['Mỗi cặp ghép được: 15 điểm (tối đa 120).', 'Ghép đủ 8 cặp: thưởng thời gian = 120 − 1,5 × số giây (0 đến 120).', 'Ghép đủ 8 cặp: thưởng ít lượt = 60 − 4 × (số lượt − 8) (0 đến 60). Một lượt là một lần lật 2 thẻ.'],
   create(ctx) {
     const { root } = ctx;
-    const layout = deal(ctx.seed);
+    let layout = null;
+    const luckRng = rng(ctx.seed + ':mem-luck');
+    const luck = clampLuck(ctx.luck);
     let first = -1; let lock = false; let pairs = 0; let moves = 0; let over = false; let t0 = 0; let tick = 0;
     const timers = new Set();
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
@@ -31,11 +50,13 @@ export default {
     const tEl = h('b', String(LIMIT_S)); const pEl = h('b', `0/${PAIRS}`); const mEl = h('b', '0');
     const tChip = h('div.g-chip.col', h('span.g-chip-l', 'Còn lại'), tEl);
     const grid = h('div.g-memory-grid');
-    const cards = layout.map((k, i) => {
+    const frontImages = [];
+    const cards = Array.from({ length: PAIRS * 2 }, (_, i) => {
+      const front = h('img', { alt: '', draggable: 'false' }); frontImages.push(front);
       const c = h('button.g-memory-card', { type: 'button', style: { '--i': i }, 'aria-label': `Thẻ ${i + 1}`, onclick: () => flip(i) },
         h('span.g-memory-flip',
           h('span.g-memory-face.back', h('img', { src: ctx.asset('memory_back'), alt: '', draggable: 'false' })),
-          h('span.g-memory-face.front', h('img', { src: ctx.asset('memory_' + k), alt: '', draggable: 'false' }))));
+          h('span.g-memory-face.front', front)));
       grid.append(c); return c;
     });
     root.append(h('div.g-game.g-memory',
@@ -50,9 +71,25 @@ export default {
     const onResize = () => fit();
     const secs = () => (performance.now() - t0) / 1000;
 
+    function ensureLayout() {
+      if (layout) return;
+      layout = deal(ctx.seed);
+      frontImages.forEach((img, index) => { img.src = ctx.asset('memory_' + layout[index]); });
+    }
     function flip(i) {
-      if (over || lock) return; const c = cards[i];
+      if (over || lock) return;
+      ensureLayout();
+      const c = cards[i];
       if (c.classList.contains('up')) return;
+      if (first >= 0 && luck) {
+        const available = cards.map((_, index) => index)
+          .filter((index) => index !== first && index !== i && !cards[index].disabled && !cards[index].classList.contains('up'));
+        const tuned = applyPairLuck(layout, first, i, available, luck, luckRng);
+        if (tuned.swapped >= 0) {
+          frontImages[i].src = ctx.asset('memory_' + layout[i]);
+          frontImages[tuned.swapped].src = ctx.asset('memory_' + layout[tuned.swapped]);
+        }
+      }
       c.classList.add('up'); ctx.vibrate(8);
       if (first < 0) { first = i; return; }
       const a = first; first = -1; moves++; mEl.textContent = String(moves);
