@@ -97,7 +97,7 @@ test('Lucky Bóc phong bao: +100% gần như luôn an toàn, -100% gần như lu
 
 test('Lucky Lật thẻ: điều chỉnh sau khi người chơi đã chọn thẻ thứ hai', () => {
   const positive = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8];
-  const good = applyPairLuck(positive, 0, 2, Array.from({ length: 13 }, (_, i) => i + 3), 100, () => 0.5);
+  const good = applyPairLuck(positive, 0, 2, [1, ...Array.from({ length: 13 }, (_, i) => i + 3)], 100, () => 0.5);
   assert.equal(good.match, true);
   assert.equal(positive[0], positive[2]);
 
