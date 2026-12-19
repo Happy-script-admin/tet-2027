@@ -64,7 +64,7 @@ export default {
   rules: [
     'Kéo ngón tay sang trái/phải (máy tính: phím ← →) để di chuyển chiếc mâm.',
     'Hứng lì xì đỏ, thỏi vàng, bánh chưng để lấy điểm. Tránh quả pháo, hứng trúng sẽ bị trừ điểm.',
-    'Thời gian 45 giây. Vật phẩm rơi nhanh dần nhẹ về cuối; lịch rơi được điều chỉnh theo Lucky của tài khoản.',
+    'Thời gian 45 giây. Vật phẩm rơi nhanh dần nhẹ về cuối.',
   ],
   scoring: ['Lì xì đỏ +6, bánh chưng +10, thỏi vàng +15, pháo −10.', 'Điểm cuối = tổng điểm, không thấp hơn 0. Tối đa 450.'],
   create(ctx) {
