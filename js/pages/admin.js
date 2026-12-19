@@ -66,7 +66,7 @@ export default function admin({ nav }) {
         if (tid === id && !panels.has(tid)) { const p = make(ctx); p.wrap = h('section.adm-pane', { role: 'tabpanel', 'aria-labelledby': 'admtab-' + tid }, p.el); panels.set(tid, p); body.append(p.wrap); }
         const p = panels.get(tid); if (p) p.wrap.hidden = tid !== id;
       }
-      if (stale.has(id)) { stale.delete(id); panels.get(id)?.update?.(['members', 'wishes', 'config', 'state', 'attempts', 'moderation', 'presence', 'final', 'activity', 'adminOnly', 'luck', 'session']); }
+      if (stale.has(id)) { stale.delete(id); panels.get(id)?.update?.(['members', 'wishes', 'config', 'state', 'attempts', 'moderation', 'presence', 'final', 'activity', 'adminOnly', 'luck', 'memberLuck', 'session']); }
     }
     const drawBanner = () => {
       const e = S.syncError;
