@@ -98,8 +98,8 @@
 /* Nhật ký */
 .adm-feed { list-style: none; margin: 0; padding: 0; display: grid; }
 .adm-feed li { display: flex; align-items: baseline; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
-.adm-feed .dot { flex: none; width: 8px; height: 8px; border-radius: 2px; transform: rotate(45deg); background: var(--ink-3); }
-.adm-feed .dot.login { background: var(--jade); } .adm-feed .dot.wish { background: var(--dao); } .adm-feed .dot.game_finish { background: var(--son); } .adm-feed .dot.game_start { background: var(--gold); }
+.adm-feed .fd-dot { flex: none; width: 8px; height: 8px; min-width: 0; min-height: 0; max-width: 8px; max-height: 8px; display: block; border-radius: 2px; transform: rotate(45deg); background: var(--ink-3); }
+.adm-feed .fd-login { background: var(--jade); } .adm-feed .fd-wish { background: var(--dao); } .adm-feed .fd-game_finish { background: var(--son); } .adm-feed .fd-game_start { background: var(--gold); }
 
 /* Lời chúc */
 .adm-wishtext { margin: 0; white-space: pre-wrap; word-break: break-word; font: 400 16px/1.6 var(--f-hand); color: #3a2418; padding: 10px 12px; background: #fbf3de; border-radius: 8px; box-shadow: 0 0 0 1px rgba(176, 138, 58, .35); }

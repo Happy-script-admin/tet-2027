@@ -100,7 +100,7 @@ export default function watchTab({ S }) {
     if (filt.undone) list = list.filter((a) => !a.done);
     if (!list.length) { atBox.replaceChildren(empty(all.length ? 'Không có lượt nào khớp bộ lọc.' : 'Chưa có lượt chơi nào.')); return; }
     const page = list.slice(0, shown);
-    atBox.replaceChildren(h('ul.adm-list', page.map((a) => {
+    atBox.replaceChildren(...[h('ul.adm-list', page.map((a) => {
       const g = S.config.games[a.gid];
       return h('li.adm-item.col.att' + (a.voided ? '.voided' : '') + (a.flags.length && !a.voided ? '.sus' : ''), { dataset: { key: a.key } },
         h('div.row.between', h('div.adm-name', memberName(S, a.mid), h('span.pill', `${gameTitle(S, a.gid)} · ${a.aid}`), a.voided && h('span.pill.closed', 'Đã hủy')),
@@ -117,14 +117,14 @@ export default function watchTab({ S }) {
             if (!(await confirmDialog({ title: 'Xóa lượt để cấp lại?', body: `Xóa hẳn lượt ${a.aid} của ${memberName(S, a.mid)} (${gameTitle(S, a.gid)}). Người này sẽ được chơi lại lượt đó. Không hoàn tác được.`, ok: 'Xóa lượt', danger: true }))) return;
             await act(e.currentTarget, () => adminDeleteAttempt(a.gid, a.mid, a.aid), 'Đã xóa lượt');
           } }, 'Xóa để cấp lại'))); }),
-    ), list.length > shown && h('button.btn.small.paper.block', { style: { marginTop: '10px' }, onclick: () => { shown += PAGE; drawAttempts(); } }, `Xem thêm (${list.length - shown} lượt nữa)`));
+    ), list.length > shown && h('button.btn.small.paper.block', { style: { marginTop: '10px' }, onclick: () => { shown += PAGE; drawAttempts(); } }, `Xem thêm (${list.length - shown} lượt nữa)`)].filter(Boolean));
   }
 
   function drawActivity() {
     if (S.activity === undefined) { acBox.replaceChildren(S.syncError?.path === 'activity' ? empty('Không đọc được nhật ký hoạt động.', 'Tài khoản này chưa có quyền Admin trong Rules.') : loading()); return; }
     const items = Object.entries(S.activity || {}).map(([k, a]) => ({ k, ...a })).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 100);
     if (!items.length) { acBox.replaceChildren(empty('Chưa có hoạt động nào.')); return; }
-    acBox.replaceChildren(h('ul.adm-feed', items.map((a) => h('li', { dataset: { type: a.type } }, h('i.dot.' + (a.type || 'x')), h('span.grow', activitySentence(S, a)), h('small.muted', ago(a.at))))));
+    acBox.replaceChildren(h('ul.adm-feed', items.map((a) => h('li', { dataset: { type: a.type } }, h('i.fd-dot.fd-' + (a.type || 'x')), h('span.grow', activitySentence(S, a)), h('small.muted', ago(a.at))))));
   }
 
   function draw() {

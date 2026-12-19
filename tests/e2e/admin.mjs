@@ -45,6 +45,13 @@ try {
     await db(mem, `const a = await DB.beginAttempt('envelope'); await new Promise(r => setTimeout(r, 2800)); await DB.finishAttempt(a, 240, 'test'); return 1;`);
     await adm.click('.adm-tabs [data-tab=watch]'); await WF(adm, () => /240/.test(document.querySelector('.adm-body').innerText));
     await adm.screenshot({ path: OUT + '/admin-watch2.png' });
+    // Hồi quy: chấm nhật ký phải nhỏ (từng bị class .login của trang đăng nhập kéo thành hình vuông khổng lồ) và không lộ chữ rác.
+    const geo = await adm.evaluate(() => ({
+      dots: [...document.querySelectorAll('.adm-feed i')].map((e) => Math.round(Math.max(e.getBoundingClientRect().width, e.getBoundingClientRect().height))),
+      stray: /(^|\s)(false|undefined|null)(\s|$)/.test(document.querySelector('.adm-body').innerText),
+    }));
+    assert.ok(geo.dots.length > 0 && geo.dots.every((d) => d <= 16), 'chấm nhật ký quá lớn: ' + geo.dots);
+    assert.equal(geo.stray, false, 'tab Theo dõi lộ chữ false/undefined/null');
     const before = await db(mem, `return DB.S.attempts.envelope?.m01?.a1?.score`); assert.equal(before, 240);
     await adm.click('[data-act=void]'); await confirmOk(adm, 'Hủy lượt'); await sleep(900);
     const lb = await db(mem, `const { computeLeaderboard } = await import('/js/scoring.js'); const r = computeLeaderboard({ members: DB.S.members, attempts: DB.S.attempts, games: DB.S.config.games, prizes: DB.S.config.prizes }).find(x => x.mid === 'm01'); return r.total;`);

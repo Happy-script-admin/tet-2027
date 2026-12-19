@@ -86,7 +86,7 @@ export default function home({ nav }) {
     bits.push(alt > 0 ? `Mặt trời cao ${Math.round(alt)}° về hướng ${azName(st.sun.az)}` : `Mặt trời dưới đường chân trời ${Math.abs(Math.round(alt))}°`);
     bits.push(`${moonPhaseName(st.moon.phase)} ${Math.round(st.moon.fraction * 100)}%${st.moon.alt > 0 ? ' · đang trên cao' : ''}`);
     const ev2 = events && events.sunrise ? `Mọc ${fmtZoned(events.sunrise, p.tz, 'time')} · Lặn ${fmtZoned(events.sunset, p.tz, 'time')}` : '';
-    skyLine.replaceChildren(h('b', bits[0]), h('span', bits[1]), h('span', bits[2]), ev2 && h('span.dim', ev2));
+    skyLine.replaceChildren(h('b', bits[0]), h('span', bits[1]), h('span', bits[2]), ...(ev2 ? [h('span.dim', ev2)] : []));
     const ov = getSkyOverride();
     warpBadge.hidden = ov == null;
     if (ov != null) warpBadge.replaceChildren(`Đang xem thử: ${fmtZoned(ov, p.tz)}`, h('button', { onclick: () => { setSkyOverride(null); sky.recompute(false); tickSky(); drawStatic(); } }, 'Về hiện tại'));
