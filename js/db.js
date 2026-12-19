@@ -10,7 +10,7 @@ export const isConfigured = () => !!FIREBASE.apiKey && !/^PASTE_/.test(FIREBASE.
 export const S = {
   ready: false, online: false, session: null, authError: null, syncError: null,
   clockOffset: 0,
-  members: {}, wishes: {}, config: { event: null, games: {}, prizes: [] }, state: { locked: false },
+  members: {}, wishes: {}, luck: 0, memberLuck: {}, config: { event: null, games: {}, prizes: [] }, state: { locked: false },
   attempts: {}, moderation: { hidden: {} }, presence: {}, final: null, loaded: {},
 };
 const subs = new Set();
@@ -180,15 +180,21 @@ export function startSync() {
   if (s?.isAdmin) {
     listen('activity', 'activity', (v) => { S.activity = v || {}; });
     listen('adminOnly', 'adminOnly', (v) => { S.adminOnly = v || {}; });
+    listen('luck', 'memberLuck', (v) => { S.memberLuck = v || {}; });
+  } else if (s?.mid) {
+    listen(`luck/${s.mid}`, 'luck', (v) => {
+      const n = Number(v);
+      S.luck = Number.isFinite(n) ? Math.max(-100, Math.min(100, Math.round(n))) : 0;
+    });
   }
 }
 export function stopSync() {
   unsubs.forEach((u) => { try { u(); } catch { /* */ } });
   unsubs = [];
   for (const k of Object.keys(S.loaded)) delete S.loaded[k];
-  Object.assign(S, { members: {}, wishes: {}, config: { event: null, games: {}, prizes: [] }, state: { locked: false }, attempts: {}, moderation: { hidden: {} }, presence: {}, final: null, activity: undefined, adminOnly: undefined });
+  Object.assign(S, { members: {}, wishes: {}, luck: 0, memberLuck: {}, config: { event: null, games: {}, prizes: [] }, state: { locked: false }, attempts: {}, moderation: { hidden: {} }, presence: {}, final: null, activity: undefined, adminOnly: undefined });
 }
-export const allLoaded = () => ['members', 'wishes', 'config', 'state', 'attempts'].every((k) => S.loaded[k]);
+export const allLoaded = () => ['members', 'wishes', 'config', 'state', 'attempts', 'luck'].every((k) => S.loaded[k]);
 
 // ───────── Lời chúc & ảnh ─────────
 export const myWish = () => (S.session?.mid ? S.wishes[S.session.mid] : null);
@@ -301,6 +307,7 @@ export async function adminCreateMember(name) {
   await F.update(R(''), {
     [`authMap/${uid}`]: mid,
     [`members/${mid}`]: { name, createdAt: F.serverTimestamp() },
+    [`luck/${mid}`]: 0,
     [`adminOnly/codes/${mid}`]: { code, uid, at: F.serverTimestamp() },
   });
   return { mid, code };
@@ -318,9 +325,15 @@ export async function adminReissueCode(mid) {
 }
 export async function adminSetDisabled(mid, disabled) { need(); await F.set(R(`members/${mid}/disabled`), disabled ? true : null); }
 export async function adminRenameMember(mid, name) { need(); await F.set(R(`members/${mid}/name`), String(name).trim().slice(0, 40)); }
+export async function adminSetLuck(mid, value) {
+  need();
+  const luck = Number(value);
+  if (!/^[a-z0-9]{2,16}$/.test(String(mid)) || !Number.isInteger(luck) || luck < -100 || luck > 100) throw new Error('Lucky phải là số nguyên từ -100 đến 100.');
+  await F.set(R(`luck/${mid}`), luck);
+}
 export async function adminDeleteMember(mid) {
   need();
-  const patch = { [`members/${mid}`]: null, [`wishes/${mid}`]: null, [`wishPhotos/${mid}`]: null, [`presence/${mid}`]: null, [`moderation/hidden/${mid}`]: null };
+  const patch = { [`members/${mid}`]: null, [`wishes/${mid}`]: null, [`wishPhotos/${mid}`]: null, [`presence/${mid}`]: null, [`moderation/hidden/${mid}`]: null, [`luck/${mid}`]: null };
   const code = S.adminOnly?.codes?.[mid];
   if (code?.uid) patch[`authMap/${code.uid}`] = null;
   patch[`adminOnly/codes/${mid}`] = null;
