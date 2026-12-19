@@ -25,11 +25,12 @@ await run('envelope', async (page) => {
 await run('envelope', async (page) => {
   const layout = await page.evaluate("window.__lib.deal('t1')");
   const safe = layout.map((v, i) => v > 0 ? i : -1).filter((i) => i >= 0);
-  assert.equal(safe.length, 11);
+  assert.equal(safe.length, 14);
+  assert.equal(await page.$('.g-envelope-cell').then((cells) => cells.length), 16);
   for (const i of safe) { await page.evaluate((i) => document.querySelectorAll('.g-envelope-cell')[i].click(), i); await sleep(80); }
   const r = await result(page, 10000);
-  assert.equal(r.score, 480, JSON.stringify(r));
-  assert.match(r.detail, /11 phong bao/);
+  assert.equal(r.score, 570, JSON.stringify(r));
+  assert.match(r.detail, /14 phong bao/);
 });
 await run('memory', async (page) => {
   const layout = await page.evaluate("window.__lib.deal('t1')");
