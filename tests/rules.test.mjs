@@ -54,7 +54,7 @@ test('luật hợp lệ (đã nạp được vào trình mô phỏng)', () => { 
 test('khách chưa đăng nhập & người lạ tự đăng ký Auth: không đọc/ghi được gì', () => {
   for (const who of [null, STRANGER]) {
     const d = who ? db().as(who) : db().as(null);
-    for (const p of ['/', '/members', '/wishes', '/config', '/attempts', '/adminOnly', '/authMap', '/state', '/presence']) {
+    for (const p of ['/', '/members', '/wishes', '/config', '/attempts', '/adminOnly', '/authMap', '/state', '/presence', '/luck']) {
       no(d.read(p), `không được đọc ${p}`);
     }
     no(d.write('/wishes/m01', { text: 'hack hack', name: 'An', updatedAt: NOW }), 'ghi lời chúc');
@@ -75,6 +75,23 @@ test('thành viên: đọc được dữ liệu chung, KHÔNG đọc được m�
   no(d.read('/activity'));
   ok(d.read('/admins/uAn') ); // chỉ đọc được mục của chính mình
   no(d.read('/admins'));
+});
+
+test('Lucky: thành viên chỉ đọc được chỉ số của mình; chỉ Admin được sửa', () => {
+  const d = seed(); d.luck = { m01: 25, m02: -25 };
+  const an = db(d).as(AN);
+  ok(an.read('/luck/m01'), 'đọc Lucky của mình');
+  no(an.read('/luck/m02'), 'đọc Lucky người khác');
+  no(an.read('/luck'), 'liệt kê Lucky toàn bộ');
+  no(an.write('/luck/m01', 100), 'tự sửa Lucky');
+  no(an.write('/luck/m02', -100), 'sửa Lucky người khác');
+  ok(db(d).as(ADMIN).read('/luck'), 'Admin đọc toàn bộ');
+  ok(db(d).as(ADMIN).write('/luck/m01', 100));
+  ok(db(d).as(ADMIN).write('/luck/m02', -100));
+  no(db(d).as(ADMIN).write('/luck/m01', 101), 'Lucky vượt 100');
+  no(db(d).as(ADMIN).write('/luck/m01', -101), 'Lucky thấp hơn -100');
+  no(db(d).as(ADMIN).write('/luck/m01', 20.5), 'Lucky phải là số nguyên');
+  no(db(d).as(OFF).read('/luck/m03'), 'tài khoản bị khóa không đọc Lucky');
 });
 
 test('thành viên bị khóa mất toàn bộ quyền', () => {
