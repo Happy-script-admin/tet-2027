@@ -71,7 +71,7 @@ export default function gamePage({ nav, args }) {
   async function intro() {
     const why = eligibility();
     if (why) return message('Chưa chơi được', why);
-    try { mod = (await import(`../games/${id}.js?v=20261219-16cards`)).default; }
+    try { mod = (await import(`../games/${id}.js?v=20261219-lucky`)).default; }
     catch (e) { console.error(e); return message('Trò chơi chưa sẵn sàng', 'Không tải được trò chơi này. Hãy tải lại trang.'); }
     if (destroyed) return;
     const used = Object.keys(attemptsOf(id)).length;
