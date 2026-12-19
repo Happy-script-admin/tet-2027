@@ -4,8 +4,7 @@ import { DEFAULTS } from '../js/config.js';
 import envelope, { deal, VALUES, BOMB_COUNT, BOOM, MAX_PICKS, MAX_SCORE as ENVELOPE_MAX, settle } from '../js/games/envelope.js';
 import memory, { applyPairLuck } from '../js/games/memory.js';
 import guess, { pick as pickPuzzles } from '../js/games/guess.js';
-import { tapRadius } from '../js/games/hunt.js';
-import hunt, { COUNT as HUNT_COUNT, MAX_SCORE as HUNT_MAX, DURATION, ASPECT, place, scoreOf as huntScore } from '../js/games/hunt.js';
+import hunt, { COUNT as HUNT_COUNT, MAX_SCORE as HUNT_MAX, DURATION, ASPECT, place, scoreOf as huntScore, tapRadius } from '../js/games/hunt.js';
 import catchGame, { bag, KINDS, WAVE_COUNTS, FALL_SPEEDUP, fallDuration, waveCounts } from '../js/games/catch.js';
 
 test('Bóc phong bao: 16 thẻ gồm 14 bao lộc và đúng 2 pháo', () => {
