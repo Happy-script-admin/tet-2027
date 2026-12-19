@@ -43,13 +43,18 @@ export default {
     const tChip = h('div.g-chip.col', h('span.g-chip-l', 'Còn lại'), tEl);
     const fill = h('i.g-hunt-barfill');
     const bgSrc = ctx.asset('hunt_bg'); const itemSrc = ctx.asset('hunt_item');
-    const stage = h('div.g-hunt-stage', { role: 'application', 'aria-label': 'Khung cảnh phố Tết, chạm để tìm phong bao' },
-      h('img.g-hunt-bg', { src: bgSrc, alt: '', draggable: 'false' }));
-    const items = spots.map((p, i) => {
+    const bgEl = h('img.g-hunt-bg', { src: bgSrc, alt: '', draggable: 'false' });
+    const loadingText = h('p.g-hunt-loading-text', 'Đang tải khung cảnh Tết…');
+    const retryBtn = h('button.btn.paper', { type: 'button', hidden: true }, 'Thử tải lại');
+    const loadingEl = h('div.g-hunt-loading', loadingText, retryBtn);
+    const stage = h('div.g-hunt-stage', { role: 'application', 'aria-label': 'Khung cảnh phố Tết, chạm để tìm phong bao' }, bgEl);
+    const items = spots.map((p) => {
       const el = h('img.g-hunt-item', { src: itemSrc, alt: '', draggable: 'false', style: { left: (p.x * 100) + '%', top: (p.y * 100) + '%', '--rot': p.rot + 'deg' } });
       stage.append(el); return el;
     });
-    const radarBtn = h('button.btn.paper', { type: 'button', onclick: () => useRadar() }, `Ra-đa (−${RADAR_COST})`);
+    stage.append(loadingEl);
+    let ready = false; let loadAttempt = 0;
+    const radarBtn = h('button.btn.paper', { type: 'button', disabled: true, onclick: () => useRadar() }, `Ra-đa (−${RADAR_COST})`);
     root.append(h('div.g-game.g-hunt',
       h('div.g-hud.three', h('div.g-chip.col', h('span.g-chip-l', 'Tìm thấy'), fEl), h('div.g-chip.col', h('span.g-chip-l', 'Điểm'), sEl), tChip),
       h('div.g-hunt-bar', fill),
@@ -66,12 +71,72 @@ export default {
       const sz = Math.round(w * 0.075); stage.style.setProperty('--sz', sz + 'px');
     }
     const onResize = () => fit();
+
+    function waitForImage(img) {
+      return new Promise((resolve, reject) => {
+        const cleanup = () => {
+          img.removeEventListener('load', onLoad);
+          img.removeEventListener('error', onError);
+        };
+        const decode = () => {
+          if (!img.naturalWidth) { cleanup(); reject(new Error('Ảnh không hợp lệ')); return; }
+          cleanup();
+          if (typeof img.decode === 'function') img.decode().then(resolve, reject);
+          else resolve();
+        };
+        const onLoad = () => decode();
+        const onError = () => { cleanup(); reject(new Error('Không tải được ảnh')); };
+        if (img.complete) decode();
+        else {
+          img.addEventListener('load', onLoad, { once: true });
+          img.addEventListener('error', onError, { once: true });
+        }
+      });
+    }
+
+    async function loadScene() {
+      const attempt = ++loadAttempt;
+      ready = false;
+      stage.classList.remove('ready');
+      loadingText.textContent = 'Đang tải khung cảnh Tết…';
+      retryBtn.hidden = true;
+      radarBtn.disabled = true;
+      try {
+        await Promise.all([waitForImage(bgEl), ...items.map(waitForImage)]);
+        if (over || attempt !== loadAttempt) return;
+        ready = true;
+        stage.classList.add('ready');
+        loadingEl.remove();
+        radarBtn.disabled = false;
+        // Chỉ bắt đầu tính giờ sau khi toàn bộ hình đã tải và giải mã xong.
+        t0 = performance.now();
+        raf = requestAnimationFrame(loop);
+      } catch {
+        if (over || attempt !== loadAttempt) return;
+        loadingText.textContent = 'Chưa tải được hình ảnh. Hãy kiểm tra mạng rồi thử lại.';
+        retryBtn.hidden = false;
+      }
+    }
+
+    function retryScene() {
+      if (over) return;
+      const bust = (src) => {
+        const u = new URL(src, document.baseURI);
+        u.searchParams.set('retry', String(Date.now()));
+        return u.href;
+      };
+      bgEl.src = bust(bgSrc);
+      const itemRetrySrc = bust(itemSrc);
+      items.forEach((img) => { img.src = itemRetrySrc; });
+      loadScene();
+    }
+
     function fx(text, x, y, cls) {
       const el = h('span.g-fx.g-hunt-fx' + (cls ? '.' + cls : ''), { style: { left: x * 100 + '%', top: y * 100 + '%' } }, text); stage.append(el);
       const a = el.animate([{ transform: 'translate(-50%,-10px)', opacity: 1 }, { transform: 'translate(-50%,-56px)', opacity: 0 }], { duration: ctx.reduceMotion ? 300 : 850, easing: 'ease-out' }); a.onfinish = () => el.remove();
     }
     function onTap(e) {
-      if (over) return;
+      if (over || !ready) return;
       const r = stage.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width; const y = (e.clientY - r.top) / r.height;
       if (x < 0 || x > 1 || y < 0 || y > 1) return;
       last = { x, y };
@@ -90,7 +155,7 @@ export default {
       const m = h('i.g-hunt-miss', { style: { left: x * 100 + '%', top: y * 100 + '%' } }); stage.append(m); later(() => m.remove(), 500);
     }
     function useRadar() {
-      if (over) return;
+      if (over || !ready) return;
       const pool = spots.map((p, i) => ({ p, i })).filter(({ i }) => !got.has(i) && !radared.has(i));
       if (!pool.length) { radarBtn.disabled = true; return; }
       pool.sort((a, b) => Math.hypot(a.p.x - last.x, (a.p.y - last.y) * ASPECT) - Math.hypot(b.p.x - last.x, (b.p.y - last.y) * ASPECT));
@@ -107,14 +172,28 @@ export default {
       later(() => ctx.finish(score, `${got.size}/${COUNT} tìm thấy · ${wrong} chạm nhầm · ${radar} ra-đa${why === 'time' ? ' · hết giờ' : ''}`), why === 'time' ? 1500 : 800);
     }
     function loop() {
-      if (over) return;
+      if (over || !ready) return;
       const r = remain(); tEl.textContent = String(Math.max(0, Math.ceil(r / 1000))); fill.style.transform = `scaleX(${clamp(r / DURATION, 0, 1).toFixed(4)})`; tChip.classList.toggle('warn', r < 10000);
       if (r <= 0) return end('time');
       raf = requestAnimationFrame(loop);
     }
     return {
-      start() { fit(); addEventListener('resize', onResize); stage.addEventListener('click', onTap); t0 = performance.now(); raf = requestAnimationFrame(loop); },
-      destroy() { over = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers.clear(); removeEventListener('resize', onResize); stage.removeEventListener('click', onTap); root.replaceChildren(); },
+      start() {
+        fit();
+        addEventListener('resize', onResize);
+        stage.addEventListener('click', onTap);
+        retryBtn.addEventListener('click', retryScene);
+        loadScene();
+      },
+      destroy() {
+        over = true; ready = false; loadAttempt++;
+        cancelAnimationFrame(raf);
+        timers.forEach(clearTimeout); timers.clear();
+        removeEventListener('resize', onResize);
+        stage.removeEventListener('click', onTap);
+        retryBtn.removeEventListener('click', retryScene);
+        root.replaceChildren();
+      },
     };
   },
 };
