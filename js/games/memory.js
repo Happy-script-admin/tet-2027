@@ -12,20 +12,55 @@ export function scoreOf({ pairs, moves, sec }) {
 }
 export const deal = (seed) => shuffle(Array.from({ length: PAIRS * 2 }, (_, i) => (i >> 1) + 1), rng(seed + ':mem'));
 
-/** Chỉ can thiệp khi người chơi đã lật thẻ đầu và chọn thẻ thứ hai; giữ nguyên 8 cặp. */
-export function applyPairLuck(layout, first, second, available, luck, random) {
-  const l = clampLuck(luck);
-  const currentMatch = layout[first] === layout[second];
-  if (!l) return { match: currentMatch, swapped: -1 };
-  const base = 1 / Math.max(1, available.length + 1);
-  const wantMatch = random() < chanceWithLuck(base, l);
-  if (wantMatch === currentMatch) return { match: currentMatch, swapped: -1 };
-  const swapAt = available.find((index) => wantMatch
-    ? layout[index] === layout[first]
-    : layout[index] !== layout[first]);
-  if (swapAt === undefined) return { match: currentMatch, swapped: -1 };
-  [layout[second], layout[swapAt]] = [layout[swapAt], layout[second]];
-  return { match: layout[first] === layout[second], swapped: swapAt };
+/**
+ * Gán hình cho một thẻ đúng một lần, ngay lúc người chơi lật nó.
+ * preferredValue là hình của thẻ đầu trong lượt hiện tại; Lucky chỉ tác động
+ * khi thẻ đang lật chưa từng được gán hình. Các thẻ đã biết không bao giờ đổi.
+ */
+export function assignCard(layout, remaining, index, preferredValue = null, luck = 0, random = Math.random) {
+  const existing = layout[index];
+  if (existing !== null && existing !== undefined) return { value: existing, assigned: false };
+
+  const entries = Object.entries(remaining)
+    .map(([value, count]) => [Number(value), Math.max(0, Number(count) || 0)])
+    .filter(([, count]) => count > 0);
+  const total = entries.reduce((sum, [, count]) => sum + count, 0);
+  if (!total) return { value: null, assigned: false };
+
+  let pool = entries;
+  if (preferredValue !== null && preferredValue !== undefined) {
+    const preferred = Number(preferredValue);
+    const matchingCount = Number(remaining[preferred]) || 0;
+    const otherCount = total - matchingCount;
+    let wantMatch;
+
+    if (matchingCount <= 0) wantMatch = false;
+    else if (otherCount <= 0) wantMatch = true;
+    else {
+      const l = clampLuck(luck);
+      if (l === 100) wantMatch = true;
+      else if (l === -100) wantMatch = false;
+      else wantMatch = random() < chanceWithLuck(matchingCount / total, l);
+    }
+
+    pool = entries.filter(([value]) => wantMatch ? value === preferred : value !== preferred);
+    if (!pool.length) pool = entries;
+  }
+
+  const poolTotal = pool.reduce((sum, [, count]) => sum + count, 0);
+  let ticket = Math.min(0.999999999999, Math.max(0, Number(random()) || 0)) * poolTotal;
+  let chosen = pool[pool.length - 1][0];
+  for (const [value, count] of pool) {
+    if (ticket < count) {
+      chosen = value;
+      break;
+    }
+    ticket -= count;
+  }
+
+  layout[index] = chosen;
+  remaining[chosen] -= 1;
+  return { value: chosen, assigned: true };
 }
 
 export default {
@@ -39,7 +74,8 @@ export default {
   scoring: ['Mỗi cặp ghép được: 15 điểm (tối đa 120).', 'Ghép đủ 8 cặp: thưởng thời gian = 120 − 1,5 × số giây (0 đến 120).', 'Ghép đủ 8 cặp: thưởng ít lượt = 60 − 4 × (số lượt − 8) (0 đến 60). Một lượt là một lần lật 2 thẻ.'],
   create(ctx) {
     const { root } = ctx;
-    let layout = null;
+    const layout = Array(PAIRS * 2).fill(null);
+    const remaining = Object.fromEntries(Array.from({ length: PAIRS }, (_, i) => [i + 1, 2]));
     const luckRng = rng(ctx.seed + ':mem-luck');
     const luck = clampLuck(ctx.luck);
     let first = -1; let lock = false; let pairs = 0; let moves = 0; let over = false; let t0 = 0; let tick = 0;
@@ -71,28 +107,28 @@ export default {
     const onResize = () => fit();
     const secs = () => (performance.now() - t0) / 1000;
 
-    function ensureLayout() {
-      if (layout) return;
-      layout = deal(ctx.seed);
-      frontImages.forEach((img, index) => { img.src = ctx.asset('memory_' + layout[index]); });
+    function reveal(i, preferredValue = null) {
+      const result = assignCard(layout, remaining, i, preferredValue, luck, luckRng);
+      if (result.assigned) frontImages[i].src = ctx.asset('memory_' + result.value);
+      return result.value;
     }
     function flip(i) {
       if (over || lock) return;
-      ensureLayout();
       const c = cards[i];
-      if (c.classList.contains('up')) return;
-      if (first >= 0 && luck) {
-        const available = cards.map((_, index) => index)
-          .filter((index) => index !== first && index !== i && !cards[index].disabled && !cards[index].classList.contains('up'));
-        const tuned = applyPairLuck(layout, first, i, available, luck, luckRng);
-        if (tuned.swapped >= 0) {
-          frontImages[i].src = ctx.asset('memory_' + layout[i]);
-          frontImages[tuned.swapped].src = ctx.asset('memory_' + layout[tuned.swapped]);
-        }
+      if (c.disabled || c.classList.contains('up')) return;
+
+      if (first < 0) {
+        reveal(i);
+        c.classList.add('up'); ctx.vibrate(8);
+        first = i;
+        return;
       }
+
+      const a = first;
+      // Thẻ đã từng lật sẽ giữ nguyên hình; Lucky chỉ chọn hình cho thẻ mới.
+      reveal(i, layout[a]);
       c.classList.add('up'); ctx.vibrate(8);
-      if (first < 0) { first = i; return; }
-      const a = first; first = -1; moves++; mEl.textContent = String(moves);
+      first = -1; moves++; mEl.textContent = String(moves);
       if (layout[a] === layout[i]) {
         pairs++; pEl.textContent = `${pairs}/${PAIRS}`; ctx.vibrate([14, 30, 14]);
         later(() => { cards[a].classList.add('done'); c.classList.add('done'); cards[a].disabled = c.disabled = true; }, 260);
