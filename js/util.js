@@ -136,9 +136,13 @@ export function normalizeVN(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 export const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const graphemeSegmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('vi', { granularity: 'grapheme' }) : null;
+const graphemes = (value) => graphemeSegmenter ? Array.from(graphemeSegmenter.segment(value), (part) => part.segment) : Array.from(value);
 export function initials(name) {
-  const p = String(name || '?').trim().split(/\s+/);
-  return (p.length > 1 ? p[0][0] + p[p.length - 1][0] : p[0].slice(0, 2)).toUpperCase();
+  const words = String(name || '?').trim().split(/\s+/u).filter(Boolean);
+  if (!words.length) return '?';
+  const first = (word) => graphemes(word)[0] || '';
+  return (words.length > 1 ? first(words[0]) + first(words[words.length - 1]) : graphemes(words[0]).slice(0, 2).join('')).toLocaleUpperCase('vi');
 }
 export function hueFor(key) { return hashStr(String(key)) % 360; }
 
