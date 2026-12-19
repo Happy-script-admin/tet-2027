@@ -108,7 +108,7 @@ export async function withBusy(btn, fn) {
 const liveAvatars = new Set();
 function paintAvatar(el) {
   const mid = el.dataset.mid, name = S.members?.[mid]?.name || el.dataset.name || '?';
-  const photo = S.memberAvatars?.[mid], key = photo ? String(photo.kind) + ':' + String(photo.rev || photo.url || '') : 'default';
+  const photo = S.memberAvatars?.[mid], key = photo ? String(photo.kind) + ':' + String(photo.rev || photo.url || '') : 'default:' + name;
   if (el.dataset.avatarKey === key) return;
   el.dataset.avatarKey = key; el.classList.remove('has-image');
   const fallback = () => { if (el.dataset.avatarKey === key) { el.classList.remove('has-image'); el.replaceChildren(document.createTextNode(initials(name))); } };
