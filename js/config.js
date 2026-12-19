@@ -19,7 +19,7 @@ export const OPTIONS = {
   emailDomain: 'hlx.example.com',
   // 'auto': thử Firebase Storage trước, nếu lỗi (chưa bật / chưa nâng Blaze) tự chuyển sang ảnh nén ≤150KB lưu nhánh riêng.
   // 'storage': chỉ Storage.  'inline': luôn dùng ảnh nén trong Realtime Database (không cần Storage).
-  photoStorage: 'auto',
+  photoStorage: 'inline',
   maxWishLength: 500,
   minWishLength: 3,
 };
