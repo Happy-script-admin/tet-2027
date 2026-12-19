@@ -1,12 +1,13 @@
 // Biểu mẫu viết lời chúc – dùng ở trang lần đầu và trong Cài đặt.
 import { h, fmtNum } from '../util.js';
 import { OPTIONS } from '../config.js';
-import { icon, toast, withBusy } from '../ui.js';
+import { icon, toast, withBusy, capturePhoto } from '../ui.js';
 import { saveWish, loadInlinePhoto } from '../db.js';
 
 export function wishForm({ initial, onDone, submitLabel = 'Gửi lời chúc' }) {
   let file = null;          // File mới chọn
   let removed = false;      // người dùng gỡ ảnh cũ
+  let previewUrl = null;
   const max = OPTIONS.maxWishLength;
   const ta = h('textarea.textarea.wish-ta', { rows: 7, maxlength: max, placeholder: 'Năm mới bình an, mọi điều tốt lành…', 'aria-label': 'Lời chúc', value: initial?.text || '' });
   ta.value = initial?.text || '';
@@ -19,19 +20,29 @@ export function wishForm({ initial, onDone, submitLabel = 'Gửi lời chúc' })
   ta.addEventListener('input', () => { upd(); err.textContent = ''; });
   upd();
 
+  async function chooseCamera() {
+    const captured = await capturePhoto({ facingMode: 'environment' });
+    if (captured) { file = captured; removed = false; drawPhoto(); }
+  }
   async function drawPhoto() {
     preview.replaceChildren();
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
     let src = null;
-    if (file) src = URL.createObjectURL(file);
+    if (file) { previewUrl = URL.createObjectURL(file); src = previewUrl; }
     else if (!removed && initial?.photo) src = initial.photo.kind === 'storage' ? initial.photo.url : await loadInlinePhoto(initial.mid, initial.photo.rev);
     if (!src) {
-      preview.append(h('button.photo-add', { type: 'button', onclick: () => fileInput.click() }, icon('photo'), h('span', 'Thêm một bức ảnh'), h('small', 'Không bắt buộc')));
+      preview.append(h('div.photo-add', icon('photo'), h('span', 'Thêm một bức ảnh'),
+        h('small', 'Chọn chụp trực tiếp bằng camera hoặc tải ảnh từ thiết bị'),
+        h('div.photo-pick-actions',
+          h('button.btn.small.paper', { type: 'button', onclick: chooseCamera }, 'Chụp bằng camera'),
+          h('button.btn.small.paper', { type: 'button', onclick: () => fileInput.click() }, 'Tải ảnh lên'))));
       return;
     }
     preview.append(
       h('div.photo-thumb', h('img', { src, alt: 'Ảnh đính kèm' }),
         h('div.photo-actions',
-          h('button.btn.small.paper', { type: 'button', onclick: () => fileInput.click() }, 'Đổi ảnh'),
+          h('button.btn.small.paper', { type: 'button', onclick: chooseCamera }, 'Chụp lại'),
+          h('button.btn.small.paper', { type: 'button', onclick: () => fileInput.click() }, 'Tải ảnh khác'),
           h('button.btn.small.paper', { type: 'button', onclick: () => { file = null; removed = true; drawPhoto(); } }, 'Gỡ ảnh'))));
   }
   drawPhoto();
