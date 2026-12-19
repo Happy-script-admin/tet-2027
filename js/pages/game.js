@@ -108,6 +108,7 @@ export default function gamePage({ nav, args }) {
     const root = h('div.gh-stage'); show(root);
     const ctx = {
       root, cfg: { ...g, maxMs: Math.max(5000, g.maxMs - COUNTDOWN_ALLOWANCE) },
+      luck: Number(S.luck) || 0,
       seed: `${S.session.mid}:${id}:${att.aid}:${att.startedAt}`,
       asset, hasAsset, assetUrl, vibrate, reduceMotion: reduce,
       elapsed: () => performance.now() - t0,
