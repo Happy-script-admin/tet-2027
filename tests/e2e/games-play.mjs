@@ -22,6 +22,15 @@ await run('envelope', async (page) => {
   for (const i of [a, b]) { await page.evaluate((i) => document.querySelectorAll('.g-envelope-cell')[i].click(), i); await sleep(300); }
   const r = await result(page); assert.equal(r.score, 30, JSON.stringify(r));
 });
+await run('envelope', async (page) => {
+  const layout = await page.evaluate("window.__lib.deal('t1')");
+  const safe = layout.map((v, i) => v > 0 ? i : -1).filter((i) => i >= 0);
+  assert.equal(safe.length, 11);
+  for (const i of safe) { await page.evaluate((i) => document.querySelectorAll('.g-envelope-cell')[i].click(), i); await sleep(80); }
+  const r = await result(page, 10000);
+  assert.equal(r.score, 480, JSON.stringify(r));
+  assert.match(r.detail, /11 phong bao/);
+});
 await run('memory', async (page) => {
   const layout = await page.evaluate("window.__lib.deal('t1')");
   const pos = {}; layout.forEach((k, i) => (pos[k] ||= []).push(i));
@@ -52,12 +61,12 @@ await run('guess', async (page) => {
   assert.match(r.detail, /^8\/8 câu đúng · 1 gợi ý/); assert.ok(r.score > 8 * 30 + 8 * 15 && r.score <= 390, JSON.stringify(r)); console.log('   ', r.score, r.detail);
 });
 await run('hunt', async (page) => {
-  const spots = await page.evaluate("window.__lib.place('t1')"); assert.equal(spots.length, 8);
+  const spots = await page.evaluate("window.__lib.place('t1')"); assert.equal(spots.length, 12);
   const box = await page.$eval('.g-hunt-stage', (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
   await page.mouse.click(box.x + 5, box.y + 5); await sleep(300); // chạm nhầm −5
   for (const p of spots) { await page.mouse.click(box.x + p.x * box.w, box.y + p.y * box.h); await sleep(120); }
-  const r = await result(page, 8000); assert.match(r.detail, /^8\/8 tìm thấy · 1 chạm nhầm · 0 ra-đa/);
-  assert.ok(r.score > 8 * 35 - 5 && r.score <= 8 * 50, JSON.stringify(r)); console.log('   ', r.score, r.detail);
+  const r = await result(page, 8000); assert.match(r.detail, /^12\/12 tìm thấy · 1 chạm nhầm · 0 ra-đa/);
+  assert.ok(r.score > 12 * 35 - 5 && r.score <= 12 * 50, JSON.stringify(r)); console.log('   ', r.score, r.detail);
 });
 await run('catch', async (page) => {
   await page.evaluate(() => {
