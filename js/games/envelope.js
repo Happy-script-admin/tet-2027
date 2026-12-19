@@ -53,7 +53,10 @@ export default {
   scoring: ['Điểm = lộc đã gom khi bạn giữ lộc / mở đủ 14 bao an toàn / trúng pháo.', 'Giá trị 14 bao: 20, 20, 20, 30, 30, 30, 40, 40, 40, 50, 50, 60, 60, 80. Tối đa 570.'],
   create(ctx) {
     const { root, cfg } = ctx;
-    const layout = deal(ctx.seed, ctx.luck);
+    // Deal là thứ tự kết quả theo lượt mở, không phải vị trí trên lưới.
+    // Người chơi có thể chọn ô bất kỳ; vì vậy gán kết quả vào ô tại thời điểm mở.
+    const draw = deal(ctx.seed, ctx.luck);
+    const layout = Array(MAX_PICKS).fill(null);
     const picks = [];
     let pot = 0; let over = false; let busy = false; let t0 = 0; let watch = 0;
     const timers = new Set();
@@ -93,7 +96,9 @@ export default {
     function setPot(v) { pot = v; potEl.textContent = String(v); potEl.classList.remove('pop'); void potEl.offsetWidth; potEl.classList.add('pop'); }
     function open(i) {
       if (over || busy || picks.includes(i)) return;
-      picks.push(i); const v = layout[i]; const cell = cells[i];
+      const v = draw[picks.length];
+      layout[i] = v;
+      picks.push(i); const cell = cells[i];
       openedEl.textContent = `${picks.length}/${MAX_PICKS}`;
       cell.querySelector('.g-envelope-amt').textContent = label(v);
       cell.classList.add('is-open'); cell.disabled = true;
@@ -118,6 +123,10 @@ export default {
     }
     function stop(why) {
       if (over) return; over = true; busy = true; keep.disabled = true;
+      // Gán các kết quả còn lại vào ô chưa mở chỉ để lật bài khi kết thúc.
+      const remaining = draw.slice(picks.length);
+      let next = 0;
+      layout.forEach((v, i) => { if (v === null) layout[i] = remaining[next++]; });
       grid.classList.add('locked');
       layout.forEach((v, i) => { if (picks.includes(i)) return; const c = cells[i]; c.disabled = true; c.querySelector('.g-envelope-amt').textContent = label(v); c.classList.add('ghost-reveal', v === BOOM ? 'ghost-crack' : 'ghost-open'); });
       if (why === 'keep') msg.textContent = `Giữ lộc ${pot} điểm. Chúc mừng!`;
