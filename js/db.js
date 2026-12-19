@@ -330,7 +330,19 @@ export async function adminSetLuck(mid, value) {
   need();
   const luck = Number(value);
   if (!/^[a-z0-9]{2,16}$/.test(String(mid)) || !Number.isInteger(luck) || luck < -100 || luck > 100) throw new Error('Lucky phải là số nguyên từ -100 đến 100.');
-  await F.set(R(`luck/${mid}`), luck);
+  try {
+    await F.set(R(`luck/${mid}`), luck);
+  } catch (e) {
+    if (e?.code === 'PERMISSION_DENIED' || /permission[_ ]denied/i.test(String(e?.message || ''))) {
+      let confirmedAdmin = false;
+      try { confirmedAdmin = (await F.get(R(`admins/${S.session.uid}`))).val() === true; } catch { /* giữ lỗi quyền gốc */ }
+      if (confirmedAdmin) {
+        throw new Error('Tài khoản đã có quyền Admin, nhưng Rules đang áp dụng trên Firebase chưa cho phép ghi /luck. Hãy mở Realtime Database → Rules, dán toàn bộ nội dung mới nhất từ firebase/database.rules.json trong GitHub rồi bấm Publish.');
+      }
+      throw new Error('Firebase chưa xác nhận UID hiện tại trong /admins. Hãy kiểm tra /admins/<UID> có giá trị true (kiểu boolean), sau đó đăng xuất và đăng nhập lại.');
+    }
+    throw e;
+  }
 }
 export async function adminDeleteMember(mid) {
   need();
