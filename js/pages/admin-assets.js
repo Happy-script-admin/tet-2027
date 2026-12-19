@@ -17,7 +17,7 @@ export default function assetsTab() {
     if (!none) { const img = h('img', { alt: a.label, loading: 'lazy', src: p }); img.addEventListener('error', () => { if (!missing.has(key)) { missing.add(key); draw(); } }); thumb.append(img); }
     else thumb.append(h('small', 'chưa có ảnh'));
     return h('li.adm-item.as' + (none || gone ? '.miss' : ''), { dataset: { key } }, thumb,
-      h('div.grow', h('div.adm-name', a.label, none && h('span.pill.soon', 'Chưa khai báo'), gone && h('span.pill.red', 'Thiếu tệp')),
+      h('div.grow', h('div.adm-name', a.label, none ? h('span.pill.soon', 'Chưa khai báo') : gone ? h('span.pill.red', 'Thiếu tệp') : h('span.pill.open', 'Đã khai báo')),
         h('div.adm-meta', h('code', key)),
         h('div.as-path', h('code', p || ('gợi ý: ' + suggest(key))), h('button.link-btn.small', { type: 'button', onclick: () => copyText(p || suggest(key), 'Đã sao chép đường dẫn') }, 'Chép')),
         h('div.adm-meta', 'Kích thước: ' + a.hint),
