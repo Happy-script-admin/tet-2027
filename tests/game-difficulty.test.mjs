@@ -84,14 +84,16 @@ test('Lucky Hứng lộc: +100% không có pháo, -100% toàn pháo, giữ nguy�
 });
 
 
-test('Lucky Bóc phong bao: +100% gần như luôn an toàn, -100% gần như luôn gặp pháo đầu tiên', () => {
-  let safe = 0; let bombs = 0;
+test('Lucky Bóc phong bao: +100% an toàn trong 14 lượt mở đầu; -100% ưu tiên pháo ngay từ đầu', () => {
+  let safeRuns = 0; let unluckyRuns = 0;
   for (let i = 0; i < 200; i++) {
-    if (deal('lucky-safe-' + i, 100)[0] !== BOOM) safe++;
-    if (deal('lucky-bomb-' + i, -100)[0] === BOOM) bombs++;
+    const luckyDraw = deal('lucky-safe-' + i, 100);
+    const unluckyDraw = deal('lucky-bomb-' + i, -100);
+    if (luckyDraw.slice(0, 14).every((value) => value !== BOOM)) safeRuns++;
+    if (unluckyDraw.slice(0, 2).every((value) => value === BOOM)) unluckyRuns++;
   }
-  assert.ok(safe >= 198, `+100% chỉ an toàn đầu tiên ${safe}/200 lần`);
-  assert.ok(bombs >= 198, `-100% chỉ trúng pháo đầu tiên ${bombs}/200 lần`);
+  assert.ok(safeRuns >= 198, `+100% mở 14 lượt đầu an toàn chỉ đạt ${safeRuns}/200 lần`);
+  assert.ok(unluckyRuns >= 198, `-100% gặp pháo trong 2 lượt đầu chỉ đạt ${unluckyRuns}/200 lần`);
 });
 
 test('Lucky Lật thẻ: điều chỉnh sau khi người chơi đã chọn thẻ thứ hai', () => {
