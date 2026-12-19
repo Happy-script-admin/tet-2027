@@ -113,8 +113,8 @@ export default {
       raf = requestAnimationFrame(loop);
     }
     return {
-      start() { fit(); addEventListener('resize', onResize); stage.addEventListener('pointerdown', onTap); t0 = performance.now(); raf = requestAnimationFrame(loop); },
-      destroy() { over = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers.clear(); removeEventListener('resize', onResize); root.replaceChildren(); },
+      start() { fit(); addEventListener('resize', onResize); stage.addEventListener('click', onTap); t0 = performance.now(); raf = requestAnimationFrame(loop); },
+      destroy() { over = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers.clear(); removeEventListener('resize', onResize); stage.removeEventListener('click', onTap); root.replaceChildren(); },
     };
   },
 };
