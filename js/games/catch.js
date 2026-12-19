@@ -43,7 +43,7 @@ export default {
     'Hứng lì xì đỏ, thỏi vàng, bánh chưng để lấy điểm. Tránh quả pháo, hứng trúng sẽ bị trừ điểm.',
     'Thời gian 45 giây. Vật phẩm rơi nhanh dần nhẹ về cuối; pháo xuất hiện dày hơn theo từng chặng. Lịch rơi cố định theo từng lượt.',
   ],
-  scoring: ['Lì xì đỏ +6, bánh chưng +10, thỏi vàng +15, pháo −10.', 'Điểm cuối = tổng điểm, không thấp hơn 0. Tối đa 450.'] ,
+  scoring: ['Lì xì đỏ +6, bánh chưng +10, thỏi vàng +15, pháo −10.', 'Điểm cuối = tổng điểm, không thấp hơn 0. Tối đa 450.'],
   create(ctx) {
     const { root } = ctx;
     const plan = bag(ctx.seed);
