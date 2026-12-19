@@ -1,7 +1,7 @@
 # Hướng dẫn cài đặt Firebase và GitHub Pages — HAPPY LỘC XUÂN
 
 Trang web là **tĩnh** (chạy thẳng trên GitHub Pages, không cần máy chủ, không cần build khi triển khai). Firebase chỉ giữ **dữ liệu động**:
-tài khoản/mã đăng nhập, lời chúc (kèm ảnh người dùng gửi), lịch & cấu hình sự kiện, lượt chơi và điểm, nhật ký hoạt động.
+tài khoản/mã đăng nhập, lời chúc (kèm ảnh người dùng gửi), lịch & cấu hình sự kiện, lượt chơi và điểm, nhật ký hoạt động, Lucky riêng từng thành viên tại `/luck/<mid>`.
 Mọi hình ảnh của giao diện và minigame nằm ngay trong repo (`assets/img/`), xem `assets/img/README.md`.
 
 Thời gian làm: khoảng 20 phút. Bạn **không** cần biến môi trường hay khóa bí mật nào; toàn bộ cấu hình là 2 giá trị công khai dán vào `js/config.js`.
