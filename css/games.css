@@ -189,6 +189,7 @@
 .gl-sum-cell b { font: 900 italic 28px/1 var(--f-display); color: var(--son); font-variant-numeric: lining-nums; }
 .gl-list { display: grid; gap: 14px; }
 .gl-card { display: grid; grid-template-columns: 84px 1fr; gap: 14px; padding: 14px; background: #fbf1dc; border: 1px solid var(--line); border-radius: 18px; animation: rise .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.gl-card.no-enter { animation: none; }
 .gl-card.is-open { border-color: rgba(163, 40, 31, .4); box-shadow: var(--shadow); }
 .gl-thumb { display: grid; place-items: center; align-self: start; width: 84px; height: 112px; border-radius: 12px; background: var(--paper-3); overflow: hidden; }
 .gl-thumb img { width: 86%; height: 86%; object-fit: contain; }
