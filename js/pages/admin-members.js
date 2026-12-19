@@ -155,8 +155,9 @@ export default function membersTab({ S }) {
       }
       const r = await act(e.currentTarget, () => adminSetLuck(mid, value), `Đã lưu Lucky ${value}%`);
       if (r.ok) {
+        const member = S.members[mid];
+        status.textContent = `${mid} · ${member?.disabled ? 'đang bị khóa' : 'đang hoạt động'} · Lucky ${value}%`;
         luckStatus.textContent = value === 0 ? 'Đã đặt về xác suất gốc (0%).' : `Lucky hiện tại: ${value}%. Mức này áp dụng cho lượt chơi tiếp theo.`;
-        setTimeout(drawMeta, 250);
       }
     } }, 'Lưu Lucky');
     const lockBtn = h('button.btn.paper.small');
