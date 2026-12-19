@@ -54,7 +54,7 @@ test('luật hợp lệ (đã nạp được vào trình mô phỏng)', () => { 
 test('khách chưa đăng nhập & người lạ tự đăng ký Auth: không đọc/ghi được gì', () => {
   for (const who of [null, STRANGER]) {
     const d = who ? db().as(who) : db().as(null);
-    for (const p of ['/', '/members', '/wishes', '/config', '/attempts', '/adminOnly', '/authMap', '/state', '/presence', '/luck']) {
+    for (const p of ['/', '/members', '/wishes', '/memberAvatars', '/memberAvatarPhotos', '/config', '/attempts', '/adminOnly', '/authMap', '/state', '/presence', '/luck']) {
       no(d.read(p), `không được đọc ${p}`);
     }
     no(d.write('/wishes/m01', { text: 'hack hack', name: 'An', updatedAt: NOW }), 'ghi lời chúc');
@@ -123,6 +123,26 @@ test('ảnh lời chúc: Storage URL phải nằm trong thư mục uid của ch�
   ok(db().as(AN).write('/wishes/m01', { ...base, photo: { kind: 'inline', rev: 2 } }));
 });
 
+test('avatar: chỉ chủ sở hữu thay đổi metadata/ảnh; cả nhóm đọc được avatar', () => {
+  const inline = { kind: 'inline', rev: 123456 };
+  const data = 'data:image/jpeg;base64,' + 'A'.repeat(1000);
+  const an = db().as(AN);
+  ok(an.write('/memberAvatars/m01', inline));
+  ok(an.write('/memberAvatarPhotos/m01/123456', data));
+  ok(an.read('/memberAvatars'));
+  ok(db().as(BINH).read('/memberAvatarPhotos/m01/123456'));
+  no(db().as(BINH).write('/memberAvatars/m01', inline));
+  no(db().as(BINH).write('/memberAvatarPhotos/m01/123456', data));
+  no(an.write('/memberAvatars/m02', inline));
+  no(an.write('/memberAvatarPhotos/m02/123456', data));
+  const storage = { kind: 'storage', rev: 123457, path: 'avatars/uAn/a1.jpg', url: 'https://firebasestorage.googleapis.com/v0/b/x/o/avatars%2FuAn%2Fa1.jpg?alt=media&token=t' };
+  ok(an.write('/memberAvatars/m01', storage));
+  no(an.write('/memberAvatars/m01', { ...storage, path: 'avatars/uBinh/a1.jpg' }));
+  no(an.write('/memberAvatars/m01', { ...storage, url: 'https://evil.example/avatar.jpg' }));
+  no(db().as(STRANGER).read('/memberAvatars'));
+  no(db().as(OFF).write('/memberAvatars/m03', inline));
+  ok(an.write('/memberAvatars/m01', null));
+});
 test('ảnh nén inline: đúng định dạng/kích thước, chỉ chủ sở hữu ghi', () => {
   const img = 'data:image/jpeg;base64,' + 'A'.repeat(1000);
   ok(db().as(AN).write('/wishPhotos/m01', img));
