@@ -181,7 +181,8 @@ export function startSync() {
     listen('activity', 'activity', (v) => { S.activity = v || {}; });
     listen('adminOnly', 'adminOnly', (v) => { S.adminOnly = v || {}; });
     listen('luck', 'memberLuck', (v) => { S.memberLuck = v || {}; });
-  } else if (s?.mid) {
+  }
+  if (s?.mid) {
     listen(`luck/${s.mid}`, 'luck', (v) => {
       const n = Number(v);
       S.luck = Number.isFinite(n) ? Math.max(-100, Math.min(100, Math.round(n))) : 0;
