@@ -55,7 +55,7 @@ export default {
 ## Công thức điểm các trò (khớp `DEFAULTS.games`)
 | id | maxScore | luật |
 |---|---|---|
-| `envelope` Bóc phong bao | 480 | 13 thẻ xáo theo seed: 11 bao có lộc {20,20,30,30,40,40,50,50,60,60,80} + 2 quả pháo. Có thể giữ lộc bất kỳ lúc nào; mở đủ 11 bao mà không trúng pháo thì nhận trọn 480 điểm. Trúng pháo: mất một nửa số đã gom (làm tròn xuống) và kết thúc. |
+| `envelope` Bóc phong bao | 570 | 16 thẻ xáo theo seed: 14 bao có lộc {20,20,20,30,30,30,40,40,40,50,50,60,60,80} + 2 quả pháo. Có thể giữ lộc bất kỳ lúc nào; mở đủ 14 bao mà không trúng pháo thì nhận trọn 570 điểm. Trúng pháo: mất một nửa số đã gom (làm tròn xuống) và kết thúc. |
 | `memory` Lật thẻ | 300 | lưới 4×4 (8 cặp), tối đa 120s. Điểm = cặp×15 + thưởng thời gian `clamp(round(120 − giây×1.5),0,120)` (chỉ khi ghép đủ 8 cặp) + thưởng ít lượt `clamp(60 − 4×(lượt−8),0,60)` (lượt = một lần lật 2 thẻ). |
 | `catch` Hứng lộc | 450 | 45s, túi 75 vật phẩm xáo theo seed: 40 lì xì đỏ +6, 10 thỏi vàng +15, 5 bánh chưng +10, 20 pháo −10. Bốn chặng lần lượt có 3, 4, 6, 7 quả pháo (tổng không đổi); vật phẩm vẫn xuất hiện mỗi 560ms. Thời gian rơi ban đầu 2,1–2,6s và nhanh dần tối đa 10% về cuối. Điểm = max(0, tổng). Kéo ngang để di chuyển mâm; phím ←/→ trên máy tính. |
 | `guess` Đuổi hình bắt chữ | 400 | 8 câu lấy theo seed từ ngân hàng ≥14 câu (`data/puzzles.js`), 25s/câu, nhập đáp án (bỏ dấu, không phân biệt hoa thường). Đúng: 30 + ceil(20×giây còn lại/25) (tối đa 50). Dùng gợi ý (chữ cái đầu + số chữ): −10 cho câu đó. Hết giờ: 0 điểm (chỉ hiện gợi ý dạng chữ cái đầu, không hiện đáp án vì mã nguồn không chứa đáp án thô). Đáp án lưu **dạng băm SHA-256** (không có chuỗi đáp án thô trong JS). |
