@@ -131,7 +131,7 @@ async function boot() {
   if (!isConfigured()) { await render(); hideSplash(); return; }
   try { DB.init(); } catch (e) { console.error(e); }
   onStore((keys) => {
-    if (keys.some((k) => ['session', 'wishes', 'members', 'config', 'state', 'attempts', 'error'].includes(k))) {
+    if (keys.some((k) => ['session', 'wishes', 'members', 'config', 'state', 'attempts', 'luck', 'error'].includes(k))) {
       const g = guard(parse());
       if (!current || current.key !== g.name + '/' + g.args.join('/')) render();
     }
