@@ -36,8 +36,8 @@ export const DEFAULTS = {
     budget: 500000,
   },
   games: {
-    envelope: { title: 'Bóc phong bao', desc: '11 bao có lộc, 2 quả pháo ẩn. Mở hết bao an toàn để nhận trọn 480 điểm!', order: 1,
-      openAt: Date.UTC(2027, 1, 5, 13, 0), closeAt: Date.UTC(2027, 1, 6, 16, 59), maxAttempts: 2, maxScore: 480, minMs: 2000, maxMs: 300000, enabled: true },
+    envelope: { title: 'Bóc phong bao', desc: '14 bao có lộc, 2 quả pháo ẩn. Mở hết bao an toàn để nhận trọn 570 điểm!', order: 1,
+      openAt: Date.UTC(2027, 1, 5, 13, 0), closeAt: Date.UTC(2027, 1, 6, 16, 59), maxAttempts: 2, maxScore: 570, minMs: 2000, maxMs: 300000, enabled: true },
     memory: { title: 'Lật thẻ Tết', desc: 'Ghi nhớ 8 cặp biểu tượng ngày Tết – càng nhanh, càng ít lượt, điểm càng cao.', order: 2,
       openAt: Date.UTC(2027, 1, 6, 1, 0), closeAt: Date.UTC(2027, 1, 7, 16, 59), maxAttempts: 3, maxScore: 300, minMs: 8000, maxMs: 600000, enabled: true },
     catch: { title: 'Hứng lộc', desc: 'Kéo chiếc mâm hứng lì xì và vàng rơi từ trời. Tránh pháo tăng dần về cuối!', order: 3,
