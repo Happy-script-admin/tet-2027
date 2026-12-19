@@ -2,6 +2,7 @@
 // 16 thẻ: 14 bao có điểm + 2 quả pháo ẩn. Có thể mở hết 14 bao an toàn để lấy trọn 570 điểm.
 // Trúng pháo: mất nửa số đã gom (làm tròn xuống) và dừng. Người chơi có thể giữ lộc bất cứ lúc nào.
 import { h, rng, shuffle, clamp } from '../util.js';
+import { clampLuck, chanceWithLuck } from '../luck.js';
 
 export const VALUES = [20, 20, 20, 30, 30, 30, 40, 40, 40, 50, 50, 60, 60, 80];
 export const BOMB_COUNT = 2;
@@ -9,8 +10,25 @@ export const BOOM = 0;
 export const MAX_PICKS = VALUES.length + BOMB_COUNT;
 export const MAX_SCORE = VALUES.reduce((sum, value) => sum + value, 0);
 
-/** Bố cục theo seed: 14 bao có lộc và 2 quả pháo, xáo trộn thành 16 thẻ. */
-export const deal = (seed) => shuffle([...VALUES, ...Array(BOMB_COUNT).fill(BOOM)], rng(seed + ':env'));
+/** Bố cục theo seed. Lucky dương đẩy pháo về cuối, Lucky âm đẩy pháo lên đầu. */
+export function deal(seed, luck = 0) {
+  const r = rng(seed + ':env');
+  const l = clampLuck(luck);
+  const remaining = [...VALUES, ...Array(BOMB_COUNT).fill(BOOM)];
+  if (!l) return shuffle(remaining, r);
+  const out = [];
+  while (remaining.length) {
+    const bombs = remaining.filter((v) => v === BOOM).length;
+    const safe = remaining.length - bombs;
+    const pBomb = bombs && safe ? chanceWithLuck(bombs / remaining.length, -l) : (bombs ? 1 : 0);
+    const wantBomb = bombs > 0 && (safe === 0 || r() < pBomb);
+    const pool = remaining.map((v, i) => ({ v, i })).filter((x) => (x.v === BOOM) === wantBomb);
+    const selected = pool[Math.floor(r() * pool.length)];
+    out.push(selected.v);
+    remaining.splice(selected.i, 1);
+  }
+  return out;
+}
 /** Tính điểm từ chuỗi ô đã mở theo thứ tự và việc có dừng chủ động hay không (hàm thuần, dùng cho kiểm thử). */
 export function settle(layout, picks) {
   let pot = 0; let n = 0; let boom = false;
@@ -35,7 +53,7 @@ export default {
   scoring: ['Điểm = lộc đã gom khi bạn giữ lộc / mở đủ 14 bao an toàn / trúng pháo.', 'Giá trị 14 bao: 20, 20, 20, 30, 30, 30, 40, 40, 40, 50, 50, 60, 60, 80. Tối đa 570.'],
   create(ctx) {
     const { root, cfg } = ctx;
-    const layout = deal(ctx.seed);
+    const layout = deal(ctx.seed, ctx.luck);
     const picks = [];
     let pot = 0; let over = false; let busy = false; let t0 = 0; let watch = 0;
     const timers = new Set();
