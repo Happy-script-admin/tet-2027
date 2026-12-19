@@ -42,7 +42,8 @@ export default {
     const fEl = h('b', `0/${COUNT}`); const sEl = h('b', '0'); const tEl = h('b', String(DURATION / 1000));
     const tChip = h('div.g-chip.col', h('span.g-chip-l', 'Còn lại'), tEl);
     const fill = h('i.g-hunt-barfill');
-    const bgSrc = ctx.asset('hunt_bg'); const itemSrc = ctx.asset('hunt_item');
+    const getImageAsset = (key) => ctx.assetUrl?.(key) || ctx.asset(key);
+    const bgSrc = getImageAsset('hunt_bg'); const itemSrc = getImageAsset('hunt_item');
     const bgEl = h('img.g-hunt-bg', { src: bgSrc, alt: '', draggable: 'false' });
     const loadingText = h('p.g-hunt-loading-text', 'Đang tải khung cảnh Tết…');
     const retryBtn = h('button.btn.paper', { type: 'button', hidden: true }, 'Thử tải lại');
