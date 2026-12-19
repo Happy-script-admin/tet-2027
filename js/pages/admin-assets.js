@@ -1,6 +1,6 @@
 // Tab "Tài nguyên": BẢNG TRA CỨU (không ghi Firebase) các ảnh trong repo.
 import { h } from '../util.js';
-import { ASSETS, asset } from '../assets.js';
+import { ASSETS, asset, assetUrl } from '../assets.js';
 import { head, chip, copyText } from './admin-lib.js';
 
 export default function assetsTab() {
@@ -14,7 +14,17 @@ export default function assetsTab() {
   function row(key) {
     const a = ASSETS[key]; const p = asset(key); const none = !p; const gone = !none && missing.has(key);
     const thumb = h('div.as-thumb' + (none || gone ? '.none' : ''));
-    if (!none) { const img = h('img', { alt: a.label, loading: 'lazy', src: p }); img.addEventListener('error', () => { if (!missing.has(key)) { missing.add(key); draw(); } }); thumb.append(img); }
+    if (!none) {
+      const isHuntArt = key === 'hunt_bg' || key === 'hunt_item';
+      const img = h('img', {
+        alt: a.label,
+        loading: isHuntArt ? 'eager' : 'lazy',
+        decoding: 'async',
+        src: assetUrl(key) || p,
+      });
+      img.addEventListener('error', () => { if (!missing.has(key)) { missing.add(key); draw(); } });
+      thumb.append(img);
+    }
     else thumb.append(h('small', 'chưa có ảnh'));
     return h('li.adm-item.as' + (none || gone ? '.miss' : ''), { dataset: { key } }, thumb,
       h('div.grow', h('div.adm-name', a.label, none ? h('span.pill.soon', 'Chưa khai báo') : gone ? h('span.pill.red', 'Thiếu tệp') : h('span.pill.open', 'Đã khai báo')),
