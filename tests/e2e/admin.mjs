@@ -18,8 +18,9 @@ try {
     await adm.click('.adm-tabs [data-tab=members]'); await sleep(600);
     await adm.click('li[data-mid="m01"] button'); await W(adm, '.scrim input[aria-label="Lucky phần trăm"]');
     await adm.$eval('.scrim input[aria-label="Lucky phần trăm"]', (e) => { e.value = '75'; e.dispatchEvent(new Event('input', { bubbles: true })); });
-    await adm.click('.scrim button.btn.gold');
-    const saved = await db(adm, 'return DB.S.memberLuck.m01');
+    await adm.evaluate(() => [...document.querySelectorAll('.scrim button')].find((b) => b.textContent.trim() === 'Lưu Lucky')?.click());
+    let saved = 0;
+    for (let i = 0; i < 30 && saved !== 75; i++) { await sleep(150); saved = await db(adm, 'return DB.S.memberLuck.m01'); }
     assert.equal(saved, 75, 'Lucky đã lưu = ' + saved);
     let own = 0;
     for (let i = 0; i < 30 && own !== 75; i++) { await sleep(150); own = await db(mem, 'return DB.S.luck'); }
