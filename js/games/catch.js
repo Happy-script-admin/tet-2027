@@ -57,6 +57,17 @@ export default {
     const setTarget = (clientX) => { const r = field.getBoundingClientRect(); tx = clamp(clientX - r.left - bw / 2, 0, fieldW - bw); };
     const onDown = (e) => { try { field.setPointerCapture?.(e.pointerId); } catch { /* sự kiện giả lập */ } setTarget(e.clientX); };
     const onMove = (e) => { if (e.buttons || e.pointerType === 'touch') setTarget(e.clientX); };
+    // Fallback chạm trực tiếp cho Safari/WebView mobile; chạy song song pointer events cũng an toàn.
+    const onTouchStart = (e) => {
+      const touch = e.changedTouches?.[0]; if (!touch) return;
+      if (e.cancelable) e.preventDefault();
+      setTarget(touch.clientX);
+    };
+    const onTouchMove = (e) => {
+      const touch = e.touches?.[0]; if (!touch) return;
+      if (e.cancelable) e.preventDefault();
+      setTarget(touch.clientX);
+    };
     const onKey = (d) => (e) => { if (e.key === 'ArrowLeft' || e.key === 'a') { keyDir = d ? -1 : (keyDir === -1 ? 0 : keyDir); e.preventDefault(); } else if (e.key === 'ArrowRight' || e.key === 'd') { keyDir = d ? 1 : (keyDir === 1 ? 0 : keyDir); e.preventDefault(); } };
     const kd = onKey(true); const ku = onKey(false);
 
@@ -109,11 +120,16 @@ export default {
     return {
       start() {
         measure(); field.addEventListener('pointerdown', onDown); field.addEventListener('pointermove', onMove);
+        field.addEventListener('touchstart', onTouchStart, { passive: false });
+        field.addEventListener('touchmove', onTouchMove, { passive: false });
         addEventListener('keydown', kd); addEventListener('keyup', ku); addEventListener('resize', measure);
         field.focus({ preventScroll: true });
         t0 = performance.now(); lastT = t0; raf = requestAnimationFrame(frame);
       },
-      destroy() { over = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers.clear(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', measure); root.replaceChildren(); },
+      destroy() { over = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers.clear(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', measure);
+        field.removeEventListener('pointerdown', onDown); field.removeEventListener('pointermove', onMove);
+        field.removeEventListener('touchstart', onTouchStart); field.removeEventListener('touchmove', onTouchMove);
+        root.replaceChildren(); },
     };
   },
 };
