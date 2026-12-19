@@ -53,7 +53,7 @@ export function capturePhoto({ facingMode = 'user' } = {}) {
     const status = h('p.small.muted.camera-status', 'Đang kết nối camera…');
     let dialog;
     const stopStream = () => { if (stream) stream.getTracks().forEach((track) => track.stop()); stream = null; video.srcObject = null; };
-    const finish = (file) => { if (settled) return; settled = true; stopStream(); resolve(file); };
+    const finish = (file) => { if (settled) return; settled = true; stopStream(); resolve(file); if (file && dialog) dialog.close(); };
     const captureBtn = h('button.btn', { type: 'button', disabled: true, onclick: () => {
       if (!video.videoWidth || !video.videoHeight) { status.textContent = 'Camera chưa sẵn sàng, hãy thử lại.'; return; }
       captureBtn.disabled = true;
