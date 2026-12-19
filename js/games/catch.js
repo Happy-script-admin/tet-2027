@@ -4,15 +4,33 @@ import { h, rng, shuffle, clamp } from '../util.js';
 
 export const DURATION = 45000;
 export const SPAWN_MS = 560;
+export const FALL_SPEEDUP = 0.10;
 export const KINDS = { red: { pts: 6, n: 40, asset: 'catch_red' }, gold: { pts: 15, n: 10, asset: 'catch_gold' }, banh: { pts: 10, n: 5, asset: 'catch_banh' }, cracker: { pts: -10, n: 20, asset: 'catch_cracker' } };
-/** Túi 75 vật phẩm xáo theo seed + vị trí ngang (0..1) và thời gian rơi của từng vật. */
+// Mỗi chặng có nhiều pháo hơn chặng trước: tổng số vật phẩm và pháo vẫn giữ nguyên.
+export const WAVE_COUNTS = [
+  { red: 11, gold: 3, banh: 2, cracker: 3 },
+  { red: 10, gold: 3, banh: 1, cracker: 4 },
+  { red: 10, gold: 2, banh: 1, cracker: 6 },
+  { red: 9, gold: 2, banh: 1, cracker: 7 },
+];
+export const fallDuration = (baseFall, progress) =>
+  Math.round(baseFall * (1 - FALL_SPEEDUP * clamp(progress, 0, 1)));
+
+/** Túi 75 vật phẩm chia 4 chặng, xáo trộn trong từng chặng để pháo tăng dần theo thời gian. */
 export function bag(seed) {
   const r = rng(seed + ':catch');
-  const kinds = shuffle(Object.entries(KINDS).flatMap(([k, v]) => Array(v.n).fill(k)), r);
+  const kinds = [];
+  for (const wave of WAVE_COUNTS) {
+    const waveKinds = shuffle(Object.entries(wave).flatMap(([k, n]) => Array(n).fill(k)), r);
+    kinds.push(...waveKinds);
+  }
   let lastX = 0.5;
   return kinds.map((kind, i) => {
     let x = r(); if (Math.abs(x - lastX) < 0.12) x = (x + 0.35) % 1; lastX = x;
-    return { kind, at: i * SPAWN_MS, x, fall: 2100 + Math.round(r() * 500) };
+    const at = i * SPAWN_MS;
+    const progress = at / Math.max(1, DURATION - SPAWN_MS);
+    const baseFall = 2100 + Math.round(r() * 500);
+    return { kind, at, x, fall: fallDuration(baseFall, progress) };
   });
 }
 export const scoreOf = (tally) => Math.max(0, Object.entries(KINDS).reduce((s, [k, v]) => s + (tally[k] || 0) * v.pts, 0));
@@ -23,9 +41,9 @@ export default {
   rules: [
     'Kéo ngón tay sang trái/phải (máy tính: phím ← →) để di chuyển chiếc mâm.',
     'Hứng lì xì đỏ, thỏi vàng, bánh chưng để lấy điểm. Tránh quả pháo, hứng trúng sẽ bị trừ điểm.',
-    'Thời gian 45 giây. Các vật phẩm rơi đúng thứ tự như nhau với mọi người nhờ lịch rơi cố định theo từng lượt.',
+    'Thời gian 45 giây. Vật phẩm rơi nhanh dần nhẹ về cuối; pháo xuất hiện dày hơn theo từng chặng. Lịch rơi cố định theo từng lượt.',
   ],
-  scoring: ['Lì xì đỏ +6, bánh chưng +10, thỏi vàng +15, pháo −10.', 'Điểm cuối = tổng điểm, không thấp hơn 0. Tối đa 450.'],
+  scoring: ['Lì xì đỏ +6, bánh chưng +10, thỏi vàng +15, pháo −10.', 'Điểm cuối = tổng điểm, không thấp hơn 0. Tối đa 450.'] ,
   create(ctx) {
     const { root } = ctx;
     const plan = bag(ctx.seed);
