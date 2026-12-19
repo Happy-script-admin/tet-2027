@@ -24,6 +24,7 @@ export function buildPuzzles(source) {
     all.delete(answerHash);
     const out = { id: p.id, clue: p.clue ?? null };
     if (p.imageKey) out.imageKey = p.imageKey;
+    out.difficulty = Math.max(1, Math.min(5, Math.round(Number(p.difficulty) || 3)));
     out.hint = `${words.length} từ`;
     out.mask = mask;
     out.answerHash = answerHash;
