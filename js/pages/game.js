@@ -21,6 +21,7 @@ export default function gamePage({ nav, args }) {
   const el = h('div.gh', h('header.gh-bar', exitBtn, title, badge), body);
 
   let mod = null; let instance = null; let att = null; let started = false; let finished = false; let destroyed = false;
+  let watchdog = null;
   let guardOn = false;
   const beforeUnload = (e) => { if (started && !finished) { e.preventDefault(); e.returnValue = ''; } };
   const setGuard = (on) => { if (on && !guardOn) addEventListener('beforeunload', beforeUnload); if (!on && guardOn) removeEventListener('beforeunload', beforeUnload); guardOn = on; };
@@ -32,7 +33,24 @@ export default function gamePage({ nav, args }) {
     }
     stopInstance(); nav('games');
   }
-  function stopInstance() { try { instance?.destroy(); } catch (e) { console.error(e); } instance = null; setGuard(false); }
+  function stopInstance() {
+    if (watchdog !== null) { clearTimeout(watchdog); watchdog = null; }
+    try { instance?.destroy(); } catch (e) { console.error(e); }
+    instance = null;
+    setGuard(false);
+  }
+
+  // Chơi lại ngay trong cùng page instance. Không điều hướng qua #/games rồi quay lại,
+  // vì router có animation chuyển trang và có thể coi route cũ là vẫn đang hoạt động.
+  function restart() {
+    if (destroyed) return;
+    stopInstance();
+    att = null;
+    started = false;
+    finished = false;
+    badge.textContent = '';
+    intro();
+  }
 
   const lead = () => computeLeaderboard({ members: S.members, attempts: S.attempts, games: S.config.games, prizes: S.config.prizes });
   const show = (...kids) => { body.replaceChildren(...kids); };
@@ -100,12 +118,13 @@ export default function gamePage({ nav, args }) {
     catch (e) { console.error(e); onFinish(0, 'lỗi trò chơi: ' + CLEAN(e.message).slice(0, 80)); return; }
     // Lưới an toàn: nếu trò không tự kết thúc, đóng lượt trước hạn của Rules (maxMs + 5s theo giờ server).
     const guardMs = Math.max(1000, att.startedAt + g.maxMs - 1500 - serverNow());
-    const wd = setTimeout(() => { if (!finished) onFinish(0, 'quá thời gian'); }, guardMs);
-    const prev = stopInstance; stopInstance = () => { clearTimeout(wd); prev(); };
+    if (watchdog !== null) clearTimeout(watchdog);
+    watchdog = setTimeout(() => { if (!finished) onFinish(0, 'quá thời gian'); }, guardMs);
   }
 
   async function onFinish(rawScore, rawDetail) {
     if (finished || destroyed) return; finished = true;
+    if (watchdog !== null) { clearTimeout(watchdog); watchdog = null; }
     const score = clamp(Math.round(Number(rawScore) || 0), 0, g.maxScore);
     const detail = String(rawDetail || '').slice(0, 400);
     try { instance?.destroy(); } catch (e) { console.error(e); } instance = null;
@@ -147,7 +166,7 @@ export default function gamePage({ nav, args }) {
         h('div', h('small', 'Tổng điểm'), h('b', String(me ? me.total : score))),
         h('div', h('small', 'Thứ hạng'), h('b', me ? '#' + me.rank : '—'))),
       score >= g.maxScore * 0.7 ? h('p.gh-praise', 'Đỉnh quá! Lộc đầu xuân đây rồi.') : score >= g.maxScore * 0.35 ? h('p.gh-praise', 'Khá lắm, lộc đang vào nhà.') : h('p.gh-praise', 'Không sao, vận may còn dài!'),
-      canAgain && h('a.btn.gold.block', { href: '#/game/' + id, onclick: (e) => { e.preventDefault(); nav('games'); setTimeout(() => nav('game/' + id), 30); } }, `Chơi lại (còn ${left} lượt)`),
+      canAgain && h('button.btn.gold.block', { type: 'button', onclick: restart }, `Chơi lại (còn ${left} lượt)`),
       h('a.btn.paper.block', { href: '#/rank' }, 'Xem bảng xếp hạng'),
       h('a.link-btn', { href: '#/games', style: { display: 'block', textAlign: 'center', marginTop: '10px' } }, 'Về danh sách trò chơi')));
     if (reduce) { num.textContent = String(score); return; }
