@@ -1,5 +1,6 @@
 // Thành phần giao diện dùng chung.
-import { h, svgFromString, clear } from './util.js';
+import { h, svgFromString, clear, initials } from './util.js';
+import { S, onStore, loadInlineAvatar } from './db.js';
 
 export const ICONS = {
   home: '<svg viewBox="0 0 24 24"><path d="M2.8 11.2 12 4l9.2 7.2"/><path d="M5 9.8V20h14V9.8"/><path d="M10 20v-5.5h4V20"/></svg>',
@@ -45,6 +46,42 @@ export function openSheet(content, { center = false, onClose } = {}) {
   document.body.append(scrim);
   return { close, sheet };
 }
+export function capturePhoto({ facingMode = 'user' } = {}) {
+  return new Promise((resolve) => {
+    let stream = null, settled = false, facing = facingMode;
+    const video = h('video.camera-preview', { autoplay: true, playsinline: true, muted: true });
+    const status = h('p.small.muted.camera-status', 'Đang kết nối camera…');
+    let dialog;
+    const stopStream = () => { if (stream) stream.getTracks().forEach((track) => track.stop()); stream = null; video.srcObject = null; };
+    const finish = (file) => { if (settled) return; settled = true; stopStream(); resolve(file); };
+    const captureBtn = h('button.btn', { type: 'button', disabled: true, onclick: () => {
+      if (!video.videoWidth || !video.videoHeight) { status.textContent = 'Camera chưa sẵn sàng, hãy thử lại.'; return; }
+      captureBtn.disabled = true;
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale)); canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+      canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        if (!blob) { captureBtn.disabled = false; status.textContent = 'Không thể xử lý ảnh. Hãy thử chụp lại.'; return; }
+        finish(new File([blob], 'camera-photo.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+      }, 'image/jpeg', 0.9);
+    } }, 'Chụp ảnh');
+    const switchBtn = h('button.btn.paper', { type: 'button', onclick: async () => { facing = facing === 'user' ? 'environment' : 'user'; await startCamera(); } }, 'Đổi camera');
+    dialog = openSheet(h('div.camera-dialog', h('div.row.between', h('h3.title-l', 'Chụp ảnh'), h('button.btn.paper.small', { type: 'button', onclick: () => dialog.close() }, 'Đóng')), video, status, h('div.camera-controls', switchBtn, captureBtn)), { center: true, onClose: () => finish(null) });
+    async function startCamera() {
+      stopStream(); captureBtn.disabled = true;
+      if (!navigator.mediaDevices?.getUserMedia) { status.textContent = 'Trình duyệt không hỗ trợ camera. Bạn có thể tải ảnh từ thiết bị.'; return; }
+      status.textContent = 'Vui lòng cho phép trình duyệt sử dụng camera.';
+      try {
+        const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+        if (settled) { next.getTracks().forEach((track) => track.stop()); return; }
+        stream = next; video.srcObject = next; await video.play(); captureBtn.disabled = false;
+        status.textContent = 'Căn chỉnh khung hình rồi nhấn “Chụp ảnh”.';
+      } catch (error) { status.textContent = error?.name === 'NotAllowedError' ? 'Bạn chưa cấp quyền camera. Hãy cho phép truy cập camera rồi thử lại.' : 'Không mở được camera. Hãy kiểm tra thiết bị hoặc tải ảnh lên.'; }
+    }
+    startCamera();
+  });
+}
 export function confirmDialog({ title, body, ok = 'Đồng ý', cancel = 'Hủy', danger = false }) {
   return new Promise((resolve) => {
     let done = false;
@@ -68,7 +105,30 @@ export async function withBusy(btn, fn) {
   finally { btn.classList.remove('busy'); btn.replaceChildren(...old); }
 }
 
-export function avatar(name, mid) { return h('span.avatar', { style: { '--h': (parseInt(String(mid).replace(/\D/g, ''), 10) || 1) * 47 % 360 }, 'aria-hidden': 'true' }, (() => { const p = String(name || '?').trim().split(/\s+/); return (p.length > 1 ? p[0][0] + p[p.length - 1][0] : p[0].slice(0, 2)).toUpperCase(); })()); }
+const liveAvatars = new Set();
+function paintAvatar(el) {
+  const mid = el.dataset.mid, name = S.members?.[mid]?.name || el.dataset.name || '?';
+  const photo = S.memberAvatars?.[mid], key = photo ? String(photo.kind) + ':' + String(photo.rev || photo.url || '') : 'default';
+  if (el.dataset.avatarKey === key) return;
+  el.dataset.avatarKey = key; el.classList.remove('has-image');
+  const fallback = () => { if (el.dataset.avatarKey === key) { el.classList.remove('has-image'); el.replaceChildren(document.createTextNode(initials(name))); } };
+  const showImage = (src) => {
+    if (!src || el.dataset.avatarKey !== key) return fallback();
+    const img = h('img', { src, alt: '', decoding: 'async', draggable: 'false' });
+    img.addEventListener('error', fallback, { once: true }); el.classList.add('has-image'); el.replaceChildren(img);
+  };
+  if (photo?.kind === 'storage' && photo.url) showImage(photo.url);
+  else if (photo?.kind === 'inline' && photo.rev != null) { fallback(); loadInlineAvatar(mid, photo.rev).then(showImage).catch(fallback); }
+  else fallback();
+}
+onStore((keys) => {
+  if (!keys.some((key) => key === 'memberAvatars' || key === 'members')) return;
+  for (const el of liveAvatars) { if (!el.isConnected) { liveAvatars.delete(el); continue; } paintAvatar(el); }
+});
+export function avatar(name, mid) {
+  const el = h('span.avatar', { style: { '--h': (parseInt(String(mid).replace(/\D/g, ''), 10) || 1) * 47 % 360 }, 'aria-hidden': 'true', dataset: { mid: String(mid || ''), name: String(name || '?') } });
+  liveAvatars.add(el); paintAvatar(el); return el;
+}
 
 export function skeleton(lines = 3) { return h('div.card.flat', Array.from({ length: lines }, (_, i) => h('div', { style: { height: '14px', margin: '10px 0', width: 100 - i * 14 + '%', borderRadius: '7px', background: 'var(--paper-3)', opacity: '.6' } }))); }
 export { h, clear };
