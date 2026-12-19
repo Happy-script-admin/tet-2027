@@ -41,13 +41,30 @@ export default function home({ nav }) {
   const el = h('div.home', hero, body);
 
   // ───── Cập nhật ─────
-  let events = null, eventsDay = '';
+  let events = null, eventsDay = '', todayDateKey = '';
+  function drawTodayDate() {
+    const p = place();
+    const tz = p.tz || 'Asia/Ho_Chi_Minh';
+    const now = serverNow(); // Ngày hôm nay luôn theo đồng hồ máy chủ, không theo mốc xem thử bầu trời.
+    const z = zonedParts(now, tz);
+    const key = `${tz}:${z.year}-${z.month}-${z.day}`;
+    if (key === todayDateKey) return;
+    todayDateKey = key;
+    const solar = new Intl.DateTimeFormat('vi-VN', {
+      timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    }).format(new Date(now));
+    const lunar = describeLunar(z.day, z.month, z.year);
+    lunarEl.replaceChildren(
+      h('span.hero-date-main', solar),
+      h('small.hero-date-sub', `Âm lịch: ${lunar.special || lunar.text.split(' · ')[0]}`),
+    );
+  }
+
   function drawStatic() {
     const e = ev(); const p = place();
     nameEl.textContent = e.name;
     placeEl.textContent = p.name || '';
-    const t = skyNow(); const l = lunarOf(t, p.tz);
-    lunarEl.textContent = l.special || l.text.split(' · ')[0];
+    drawTodayDate();
     drawSchedule(); drawTop(); drawPrize();
   }
 
@@ -77,6 +94,7 @@ export default function home({ nav }) {
   }
 
   function tickSky() {
+    drawTodayDate(); // tự đổi ngày sau nửa đêm, kể cả khi người dùng đang xem thử bầu trời.
     const st = sky.state; if (!st) return;
     const p = place(); const t = skyNow();
     const z = zonedParts(t, p.tz); const day = `${z.year}-${z.month}-${z.day}`;
