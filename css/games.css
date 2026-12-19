@@ -157,7 +157,7 @@
 /* ───────── Tìm lộc ẩn ───────── */
 .g-hunt-wrap { flex: 1; min-height: 0; display: grid; place-items: center; }
 .g-hunt-stage {
-  position: relative; touch-action: manipulation; border-radius: 14px; overflow: hidden; background: #efe0bf;
+  position: relative; touch-action: none; -webkit-user-select: none; user-select: none; border-radius: 14px; overflow: hidden; background: #efe0bf;
   box-shadow: 0 0 0 1px var(--line), 0 0 0 6px rgba(251, 241, 220, .55), 0 16px 30px -22px rgba(60, 30, 10, .7); cursor: crosshair;
 }
 .g-hunt-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
