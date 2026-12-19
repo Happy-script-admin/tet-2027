@@ -25,6 +25,16 @@ service firebase.storage {
       allow update, delete: if false;                                // không ghi đè, không xóa từ client
     }
 
+    // Avatar người dùng: mỗi UID chỉ quản lý ảnh trong thư mục của chính mình.
+    match /avatars/{uid}/{file} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+                    && isImage() && request.resource.size < 800 * 1024
+                    && file.matches('[a-z0-9]{4,32}[.]jpg');
+      allow delete: if signedIn() && request.auth.uid == uid;
+      allow update: if false;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }
