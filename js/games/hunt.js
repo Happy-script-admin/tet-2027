@@ -9,7 +9,7 @@ export const ASPECT = 1.25;            // cao / rộng của ảnh nền (4:5)
 export const WRONG = 5;
 export const RADAR_COST = 10;
 export const COOLDOWN = 250;
-export const tapRadius = (base, luck = 0) => base * clamp(1 + (clampLuck(luck) / 100) * 0.75, 0.2, 1.75);
+export const tapRadius = (base, luck = 0) => base * clamp(1 + (clampLuck(luck) / 100) * 1.4, 0.15, 2.4);
 
 /** Vị trí 12 phong bao theo seed, toạ độ chuẩn hoá (x: 0..1 theo bề rộng, y: 0..1 theo bề cao). Cách nhau tối thiểu, tránh mép. */
 export function place(seed) {
