@@ -142,6 +142,8 @@ test('avatar: chỉ chủ sở hữu thay đổi metadata/ảnh; cả nhóm đ�
   no(db().as(STRANGER).read('/memberAvatars'));
   no(db().as(OFF).write('/memberAvatars/m03', inline));
   ok(an.write('/memberAvatars/m01', null));
+  ok(db().as(ADMIN).write('/memberAvatars/m01', null), 'admin can remove avatar metadata when deleting member');
+  ok(db().as(ADMIN).write('/memberAvatarPhotos/m01', null), 'admin can remove inline avatar data when deleting member');
 });
 test('ảnh nén inline: đúng định dạng/kích thước, chỉ chủ sở hữu ghi', () => {
   const img = 'data:image/jpeg;base64,' + 'A'.repeat(1000);
