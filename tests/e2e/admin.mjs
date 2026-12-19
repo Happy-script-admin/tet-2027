@@ -14,6 +14,21 @@ try {
   await adm.type('input[type=email]', s.admin.email); await adm.type('input[type=password]', s.admin.password); await adm.click('.adm-gate-card button[type=submit]'); await W(adm, '.adm-tabs');
   const mem = await env.page(); await env.login(mem, s.members[0].code); await W(mem, '.hero');
 
+  await step('Admin đặt Lucky cho tài khoản và người chơi chỉ đọc được Lucky của mình', async () => {
+    await adm.click('.adm-tabs [data-tab=members]'); await sleep(600);
+    await adm.click('li[data-mid="m01"] button'); await W(adm, '.scrim input[aria-label="Lucky phần trăm"]');
+    await adm.$eval('.scrim input[aria-label="Lucky phần trăm"]', (e) => { e.value = '75'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    await adm.click('.scrim button.btn.gold');
+    const saved = await db(adm, 'return DB.S.memberLuck.m01');
+    assert.equal(saved, 75, 'Lucky đã lưu = ' + saved);
+    let own = 0;
+    for (let i = 0; i < 30 && own !== 75; i++) { await sleep(150); own = await db(mem, 'return DB.S.luck'); }
+    assert.equal(own, 75, 'người chơi nhận Lucky = ' + own);
+    const other = await db(mem, `try { await I.F.get(I.R('luck/m02')); return 'allowed'; } catch { return 'denied'; }`);
+    assert.equal(other, 'denied', 'thành viên không được đọc Lucky của người khác');
+    await adm.keyboard.press('Escape'); await sleep(250);
+  });
+
   // 1. Thêm thành viên bằng giao diện, người mới đăng nhập được bằng mã vừa cấp
   let newCode;
   await step('tạo thành viên mới và đăng nhập bằng mã', async () => {
