@@ -78,6 +78,16 @@ const rules = {
       },
     },
 
+    // Lucky: Admin đọc toàn bộ; thành viên chỉ đọc chỉ số của chính mình; chỉ Admin được ghi.
+    luck: {
+      '.read': ADMIN,
+      '.write': ADMIN,
+      $mid: {
+        '.read': `${ME('$mid')} && ${MEMBER}`,
+        '.validate': int(-100, 100),
+      },
+    },
+
     config: {
       '.read': READER,
       '.write': ADMIN,
