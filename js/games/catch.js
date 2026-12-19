@@ -1,6 +1,7 @@
 // Hứng lộc – kéo chiếc mâm hứng lì xì, vàng, bánh chưng; tránh pháo. 45 giây.
 // Mọi thứ đều tính theo đồng hồ (không theo số khung hình) và theo seed, nên máy nhanh/chậm công bằng như nhau.
 import { h, rng, shuffle, clamp } from '../util.js';
+import { clampLuck } from '../luck.js';
 
 export const DURATION = 45000;
 export const SPAWN_MS = 560;
@@ -16,11 +17,33 @@ export const WAVE_COUNTS = [
 export const fallDuration = (baseFall, progress) =>
   Math.round(baseFall * (1 - FALL_SPEEDUP * clamp(progress, 0, 1)));
 
-/** Túi 75 vật phẩm chia 4 chặng, xáo trộn trong từng chặng để pháo tăng dần theo thời gian. */
-export function bag(seed) {
+/** Phân bổ vật phẩm theo Lucky, giữ nguyên 75 lượt rơi và cấu trúc 4 chặng. */
+export function waveCounts(luck = 0) {
+  const l = clampLuck(luck);
+  return WAVE_COUNTS.map((base) => {
+    if (!l) return { ...base };
+    const size = Object.values(base).reduce((sum, n) => sum + n, 0);
+    const baseRewards = base.red + base.gold + base.banh;
+    const t = Math.abs(l) / 100;
+    const crackers = l > 0
+      ? Math.round(base.cracker * (1 - t))
+      : Math.round(base.cracker + (size - base.cracker) * t);
+    const rewards = size - crackers;
+    const keys = ['red', 'gold', 'banh'];
+    const exact = keys.map((key) => rewards * base[key] / baseRewards);
+    const counts = exact.map(Math.floor);
+    let left = rewards - counts.reduce((sum, n) => sum + n, 0);
+    const order = exact.map((v, i) => ({ i, frac: v - counts[i] })).sort((a, b) => b.frac - a.frac || a.i - b.i);
+    for (let i = 0; i < left; i++) counts[order[i].i]++;
+    return { red: counts[0], gold: counts[1], banh: counts[2], cracker: crackers };
+  });
+}
+
+/** Túi 75 vật phẩm chia 4 chặng. +100% gần như toàn đồ có điểm; -100% toàn pháo. */
+export function bag(seed, luck = 0) {
   const r = rng(seed + ':catch');
   const kinds = [];
-  for (const wave of WAVE_COUNTS) {
+  for (const wave of waveCounts(luck)) {
     const waveKinds = shuffle(Object.entries(wave).flatMap(([k, n]) => Array(n).fill(k)), r);
     kinds.push(...waveKinds);
   }
@@ -41,12 +64,12 @@ export default {
   rules: [
     'Kéo ngón tay sang trái/phải (máy tính: phím ← →) để di chuyển chiếc mâm.',
     'Hứng lì xì đỏ, thỏi vàng, bánh chưng để lấy điểm. Tránh quả pháo, hứng trúng sẽ bị trừ điểm.',
-    'Thời gian 45 giây. Vật phẩm rơi nhanh dần nhẹ về cuối; pháo xuất hiện dày hơn theo từng chặng. Lịch rơi cố định theo từng lượt.',
+    'Thời gian 45 giây. Vật phẩm rơi nhanh dần nhẹ về cuối; lịch rơi được điều chỉnh theo Lucky của tài khoản.',
   ],
   scoring: ['Lì xì đỏ +6, bánh chưng +10, thỏi vàng +15, pháo −10.', 'Điểm cuối = tổng điểm, không thấp hơn 0. Tối đa 450.'],
   create(ctx) {
     const { root } = ctx;
-    const plan = bag(ctx.seed);
+    const plan = bag(ctx.seed, ctx.luck);
     const tally = { red: 0, gold: 0, banh: 0, cracker: 0 };
     let total = 0; let over = false; let raf = 0; let t0 = 0; let nextSpawn = 0; let fieldW = 360; let fieldH = 600;
     let bx = 0; let tx = 0; let bw = 110; let bh = 55; let by = 0; let keyDir = 0; let lastT = 0;
