@@ -161,6 +161,13 @@
   box-shadow: 0 0 0 1px var(--line), 0 0 0 6px rgba(251, 241, 220, .55), 0 16px 30px -22px rgba(60, 30, 10, .7); cursor: crosshair;
 }
 .g-hunt-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.g-hunt-stage:not(.ready) .g-hunt-item { visibility: hidden; }
+.g-hunt-loading {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 12px;
+  padding: 20px; text-align: center; color: var(--ink-2); background: rgba(239, 224, 191, .97);
+}
+.g-hunt-loading-text { margin: 0; font: 600 14px/1.5 var(--f-body); }
+.g-hunt-loading .btn { min-height: 44px; }
 .g-hunt-item { position: absolute; width: var(--sz, 30px); height: var(--sz, 30px); margin: calc(var(--sz, 30px) / -2) 0 0 calc(var(--sz, 30px) / -2); transform: rotate(var(--rot, 0deg)); object-fit: contain; pointer-events: none; }
 .g-hunt-item.found { animation: g-hunt-found .6s var(--ease) both; filter: drop-shadow(0 0 0 var(--gold)); }
 .g-hunt-item.found::after { content: ''; }
