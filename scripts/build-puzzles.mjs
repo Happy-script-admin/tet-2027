@@ -36,7 +36,7 @@ export function buildPuzzles(source) {
 export function render(puzzles) {
   return `// FILE SINH TỰ ĐỘNG bởi scripts/build-puzzles.mjs – KHÔNG sửa tay (sửa data/puzzles.source.json rồi chạy lại).
 // Đáp án chỉ lưu dạng băm SHA-256 (salt 'hlx-guess-v1:' + normalizeVN(đáp án)).
-// clue: chuỗi biểu tượng (null nếu chỉ dùng ảnh); imageKey: khóa ảnh tùy chọn (dùng nếu hasAsset);
+// clue: chuỗi biểu tượng (null nếu chỉ dùng ảnh); imageKey: khóa ảnh tùy chọn; difficulty: độ khó 1–5;
 // hint: số từ (hiện sẵn); mask: chữ cái đầu + số chữ (hiện khi dùng gợi ý, −10 điểm); altHashes: các đáp án chấp nhận khác.
 export const PUZZLES = ${JSON.stringify(puzzles, null, 2)};
 export default PUZZLES;
