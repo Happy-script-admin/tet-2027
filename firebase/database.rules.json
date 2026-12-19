@@ -293,6 +293,37 @@
           ".validate": false
         }
       }
+    },
+    "memberAvatars": {
+      ".read": "(auth != null && root.child('authMap').child(auth.uid).exists() && root.child('members').child(root.child('authMap').child(auth.uid).val()).child('disabled').val() !== true) || (auth != null && root.child('admins').child(auth.uid).val() === true)",
+      "$mid": {
+        ".write": "(auth != null && root.child('authMap').child(auth.uid).val() === $mid) && root.child('members').child($mid).child('disabled').val() !== true",
+        ".validate": "newData.hasChildren(['kind', 'rev']) && ((newData.child('kind').val() === 'inline' && !newData.child('url').exists() && !newData.child('path').exists()) || (newData.child('kind').val() === 'storage' && newData.hasChildren(['url', 'path'])))",
+        "kind": {
+          ".validate": "newData.val() === 'inline' || newData.val() === 'storage'"
+        },
+        "url": {
+          ".validate": "newData.isString() && newData.val().length <= 900 && newData.val().beginsWith('https://firebasestorage.googleapis.com/') && newData.val().contains('avatars%2F' + auth.uid + '%2F')"
+        },
+        "path": {
+          ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().beginsWith('avatars/' + auth.uid + '/')"
+        },
+        "rev": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "memberAvatarPhotos": {
+      "$mid": {
+        ".read": "(auth != null && root.child('authMap').child(auth.uid).exists() && root.child('members').child(root.child('authMap').child(auth.uid).val()).child('disabled').val() !== true) || (auth != null && root.child('admins').child(auth.uid).val() === true)",
+        ".write": "(auth != null && root.child('authMap').child(auth.uid).val() === $mid) && root.child('members').child($mid).child('disabled').val() !== true",
+        "$rev": {
+          ".validate": "$rev.matches(/^[0-9]{1,16}$/) && newData.isString() && newData.val().length <= 220000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+        }
+      }
     }
   }
 }
