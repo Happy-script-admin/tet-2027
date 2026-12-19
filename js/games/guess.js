@@ -2,7 +2,7 @@
 // Đáp án KHÔNG nằm trong mã nguồn: chỉ có băm SHA-256 (xem scripts/build-puzzles.mjs).
 import { h, rng, shuffle, normalizeVN, clamp } from '../util.js';
 import { clampLuck } from '../luck.js';
-import { PUZZLES } from '../../data/puzzles.js';
+import { PUZZLES } from '../../data/puzzles.js?v=20261219-lucky';
 
 export const SALT = 'hlx-guess-v1:';
 export const COUNT = 8;
