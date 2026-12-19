@@ -10,7 +10,7 @@ export const isConfigured = () => !!FIREBASE.apiKey && !/^PASTE_/.test(FIREBASE.
 export const S = {
   ready: false, online: false, session: null, authError: null, syncError: null,
   clockOffset: 0,
-  members: {}, wishes: {}, luck: 0, memberLuck: {}, config: { event: null, games: {}, prizes: [] }, state: { locked: false },
+  members: {}, memberAvatars: {}, wishes: {}, luck: 0, memberLuck: {}, config: { event: null, games: {}, prizes: [] }, state: { locked: false },
   attempts: {}, moderation: { hidden: {} }, presence: {}, final: null, loaded: {},
 };
 const subs = new Set();
@@ -167,6 +167,7 @@ export function startSync() {
   unsubs.push(F.onValue(R('.info/serverTimeOffset'), (snap) => { S.clockOffset = snap.val() || 0; emit('clock'); }));
   unsubs.push(F.onValue(R('.info/connected'), (snap) => { S.online = !!snap.val(); emit('online'); }));
   listen('members', 'members', (v) => { S.members = v || {}; });
+  listen('memberAvatars', 'memberAvatars', (v) => { S.memberAvatars = v || {}; });
   listen('wishes', 'wishes', (v) => { S.wishes = v || {}; });
   listen('config', 'config', (v) => {
     v = v || {};
@@ -193,7 +194,7 @@ export function stopSync() {
   unsubs.forEach((u) => { try { u(); } catch { /* */ } });
   unsubs = [];
   for (const k of Object.keys(S.loaded)) delete S.loaded[k];
-  Object.assign(S, { members: {}, wishes: {}, luck: 0, memberLuck: {}, config: { event: null, games: {}, prizes: [] }, state: { locked: false }, attempts: {}, moderation: { hidden: {} }, presence: {}, final: null, activity: undefined, adminOnly: undefined });
+  Object.assign(S, { members: {}, memberAvatars: {}, wishes: {}, luck: 0, memberLuck: {}, config: { event: null, games: {}, prizes: [] }, state: { locked: false }, attempts: {}, moderation: { hidden: {} }, presence: {}, final: null, activity: undefined, adminOnly: undefined });
 }
 export const allLoaded = () => ['members', 'wishes', 'config', 'state', 'attempts', 'luck'].every((k) => S.loaded[k]);
 
@@ -207,6 +208,59 @@ export async function loadInlinePhoto(mid, rev) {
 }
 export function photoUrlSync(w) { return w?.photo?.kind === 'storage' ? w.photo.url : null; }
 
+const inlineAvatarCache = new Map();
+export async function loadInlineAvatar(mid, rev) {
+  const key = String(mid) + ':' + String(rev);
+  if (!inlineAvatarCache.has(key)) inlineAvatarCache.set(key, F.get(R('memberAvatarPhotos/' + mid + '/' + rev)).then((snap) => snap.val()).catch(() => null));
+  return inlineAvatarCache.get(key);
+}
+
+export async function setMyAvatar(file) {
+  const session = S.session;
+  if (!session?.mid || !session.uid) throw new Error('Bạn cần đăng nhập để đổi avatar.');
+  if (!file || !/^image\//.test(file.type || '')) throw new Error('Vui lòng chọn một tệp ảnh hợp lệ.');
+  const mid = session.mid, old = S.memberAvatars?.[mid] || null, mode = OPTIONS.photoStorage;
+  let next = null, uploadedRef = null;
+  if (mode !== 'inline' && storage) {
+    try {
+      const blob = await compressImage(file, { maxSide: 720, quality: 0.82, maxBytes: 700 * 1024 });
+      const filename = Date.now().toString(36) + cryptoString(6, 'abcdefghjkmnpqrstuvwxyz23456789') + '.jpg';
+      const path = 'avatars/' + session.uid + '/' + filename;
+      uploadedRef = F.sRef(storage, path);
+      await F.uploadBytes(uploadedRef, blob, { contentType: 'image/jpeg' });
+      next = { kind: 'storage', path, url: await F.getDownloadURL(uploadedRef), rev: Date.now() };
+    } catch (error) {
+      if (uploadedRef) await F.deleteObject(uploadedRef).catch(() => {});
+      uploadedRef = null;
+      if (mode === 'storage') throw new Error('Không tải được avatar lên Firebase Storage: ' + (error.code || error.message));
+      console.warn('Avatar Storage lỗi, chuyển sang ảnh inline:', error.code || error.message);
+    }
+  } else if (mode === 'storage') throw new Error('Firebase Storage chưa sẵn sàng. Hãy kiểm tra cấu hình Storage.');
+  if (!next) {
+    const blob = await compressImage(file, { maxSide: 720, quality: 0.72, maxBytes: 150 * 1024 });
+    const rev = Math.max(Date.now(), Number(old?.rev || 0) + 1), photoPath = 'memberAvatarPhotos/' + mid + '/' + rev;
+    await F.set(R(photoPath), await blobToDataURL(blob));
+    next = { kind: 'inline', rev };
+    try { await F.set(R('memberAvatars/' + mid), next); }
+    catch (error) { await F.remove(R(photoPath)).catch(() => {}); throw error; }
+  } else {
+    try { await F.set(R('memberAvatars/' + mid), next); }
+    catch (error) { if (uploadedRef) await F.deleteObject(uploadedRef).catch(() => {}); throw error; }
+  }
+  if (old?.kind === 'inline' && old.rev != null && String(old.rev) !== String(next.rev)) await F.remove(R('memberAvatarPhotos/' + mid + '/' + old.rev)).catch(() => {});
+  else if (old?.kind === 'storage' && old.path && storage) await F.deleteObject(F.sRef(storage, old.path)).catch((error) => console.warn('Không xóa được avatar cũ:', error.code || error.message));
+  for (const key of inlineAvatarCache.keys()) if (key.startsWith(mid + ':')) inlineAvatarCache.delete(key);
+}
+
+export async function clearMyAvatar() {
+  const session = S.session;
+  if (!session?.mid) throw new Error('Bạn cần đăng nhập để xóa avatar.');
+  const mid = session.mid, old = S.memberAvatars?.[mid] || null;
+  await F.remove(R('memberAvatars/' + mid));
+  if (old?.kind === 'inline' && old.rev != null) await F.remove(R('memberAvatarPhotos/' + mid + '/' + old.rev)).catch(() => {});
+  else if (old?.kind === 'storage' && old.path && storage) await F.deleteObject(F.sRef(storage, old.path)).catch((error) => console.warn('Không xóa được avatar cũ:', error.code || error.message));
+  for (const key of inlineAvatarCache.keys()) if (key.startsWith(mid + ':')) inlineAvatarCache.delete(key);
+}
 async function uploadPhoto(file) {
   const mode = OPTIONS.photoStorage;
   const uid = S.session.uid;
@@ -346,7 +400,7 @@ export async function adminSetLuck(mid, value) {
 }
 export async function adminDeleteMember(mid) {
   need();
-  const patch = { [`members/${mid}`]: null, [`wishes/${mid}`]: null, [`wishPhotos/${mid}`]: null, [`presence/${mid}`]: null, [`moderation/hidden/${mid}`]: null, [`luck/${mid}`]: null };
+  const patch = { [`members/${mid}`]: null, [`memberAvatars/${mid}`]: null, [`memberAvatarPhotos/${mid}`]: null, [`wishes/${mid}`]: null, [`wishPhotos/${mid}`]: null, [`presence/${mid}`]: null, [`moderation/hidden/${mid}`]: null, [`luck/${mid}`]: null };
   const code = S.adminOnly?.codes?.[mid];
   if (code?.uid) patch[`authMap/${code.uid}`] = null;
   patch[`adminOnly/codes/${mid}`] = null;
